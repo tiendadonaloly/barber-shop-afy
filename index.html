@@ -8,11 +8,47 @@
 </head>
 <body>
 <header class="top"><img class="afy-mark" src="./icons/afy-mark.png" alt="Símbolo AFY"><div class="afy">AFY</div><p>DESARROLLADA POR ARMANDO FLORES</p></header>
-<main class="wrap">
+<main class="wrap app-main">
 <section id="directory"><div class="hero"><span>RESERVAS SENCILLAS · ATENCIÓN PERSONAL</span><h1>Tu próximo corte,<br>sin esperar.</h1><p>Elige tu barbería, consulta los horarios disponibles y reserva tu turno en pocos pasos.</p></div><div class="heading"><h2>Barberías</h2><small id="shop-count"></small></div><div id="shop-list" class="grid"><p class="muted">Cargando barberías…</p></div></section>
 <section id="shop-view" hidden><button class="btn ghost" id="back">← Todas las barberías</button><div class="panel shop-head"><img id="shop-cover" class="shop-cover" alt="" hidden><img id="shop-logo" class="shop-logo" alt="" hidden><span class="eyebrow">RESERVA TU TURNO</span><h1 id="shop-name"></h1><p id="shop-info" class="muted"></p></div><div class="heading"><h2>Selecciona el día</h2><small>Próximos 14 días</small></div><div id="dates" class="dates"></div><div class="heading"><h2>Horarios disponibles</h2><small id="date-label"></small></div><div id="slots" class="slots"></div><div id="booking" class="panel" hidden><h2>Confirmar reserva</h2><p id="selected-time" class="muted"></p><label>Nombre y apellidos<input id="customer-name" maxlength="100" autocomplete="name"></label><label>Teléfono<input id="customer-phone" maxlength="30" autocomplete="tel"></label><div id="turnstile" class="turnstile"></div><button class="btn" id="confirm" disabled>Confirmar turno</button><p id="booking-message" class="message" aria-live="polite"></p></div><button class="text-btn" id="admin-open">Acceso del administrador</button></section>
 <section id="admin-view" hidden><button class="btn ghost" id="admin-back">← Volver</button><div class="heading"><h2>Panel privado</h2><small>Solo propietario</small></div><div id="login" class="panel"><form id="login-form"><label>Correo electrónico<input id="email" type="email" required autocomplete="username"></label><label>Contraseña<input id="password" type="password" required autocomplete="current-password"></label><button class="btn">Entrar</button></form><p id="login-message" class="message"></p></div><div id="admin-panel" hidden><div class="panel"><h2>Datos de la barbería</h2><form id="profile-form"><label>Nombre público<input id="profile-name" maxlength="100" required></label><label>Descripción<input id="profile-description" maxlength="300"></label><label>Dirección<input id="profile-address" maxlength="200"></label><label>Teléfono de contacto<input id="profile-phone" maxlength="30"></label><label>Enlace del logotipo (https)<input id="profile-logo" maxlength="500" type="url"></label><label>Enlace de la portada (https)<input id="profile-cover" maxlength="500" type="url"></label><label>Estilo de colores<select id="profile-palette"><option value="clasica">Clásica</option><option value="madera_oro">Madera y oro</option><option value="blanco_premium">Blanco premium</option><option value="negro_oro">Negro y oro</option><option value="cobre_cafe">Cobre y café</option><option value="tradicional">Tradicional</option></select></label><button class="btn">Guardar datos</button></form><p id="profile-message" class="message"></p></div><div class="panel"><div class="heading"><h2>Agenda de turnos</h2><button class="btn ghost" id="logout">Cerrar sesión</button></div><div id="admin-slots"></div></div><div class="panel"><h2>Agregar horario</h2><form id="slot-form"><label>Fecha<input type="date" id="slot-date" required></label><label>Hora<input type="time" id="slot-time" required></label><button class="btn">Agregar horario</button></form><p id="slot-message" class="message"></p></div></div></section>
-</main><footer>AFY DIGITAL · <strong>INTELIGENTE · SENCILLO · ÚTIL</strong><br>Desarrollada por Armando Flores</footer>
+<section id="settings-view" hidden>
+ <div class="screen-heading"><span class="eyebrow">TU EXPERIENCIA</span><h1>Configuración</h1><p class="muted">Adapta la aplicación a tu gusto. Estos ajustes se guardan en este dispositivo.</p></div>
+ <div class="settings-group"><div class="settings-group-title"><span class="settings-icon">◈</span><div><h2>Apariencia y colores</h2><p>Elige el estilo que prefieras.</p></div></div>
+  <label>Tema de color<select id="pref-palette"><option value="negro_oro">Negro y dorado</option><option value="madera_oro">Madera y oro</option><option value="blanco_premium">Blanco premium</option><option value="cobre_cafe">Cobre y café</option><option value="tradicional">Tradicional</option><option value="clasica">Clásico</option></select></label>
+  <label>Modo de pantalla<select id="pref-mode"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="auto">Automático</option></select></label>
+ </div>
+ <div class="settings-group"><div class="settings-group-title"><span class="settings-icon">Aa</span><div><h2>Lectura y presentación</h2><p>Haz que el contenido sea cómodo de leer.</p></div></div>
+  <label>Tamaño de letra<select id="pref-text"><option value="small">Pequeño</option><option value="medium">Mediano</option><option value="large">Grande</option></select></label>
+  <label>Tamaño de tarjetas<select id="pref-density"><option value="comfortable">Cómodas</option><option value="compact">Compactas</option></select></label>
+  <label>Contraste<select id="pref-contrast"><option value="normal">Normal</option><option value="high">Alto</option></select></label>
+ </div>
+ <div class="settings-group"><div class="settings-group-title"><span class="settings-icon">♫</span><div><h2>Sonido y respuesta</h2><p>Controla los efectos al tocar la aplicación.</p></div></div>
+  <label class="setting-switch">Sonidos de interacción <input id="pref-sound" type="checkbox"><span class="switch-ui"></span></label>
+  <label>Efecto de sonido<select id="pref-sound-type"><option value="pop">Pop suave</option><option value="tap">Toque ligero</option></select></label>
+  <label class="setting-switch">Vibración al tocar (si el dispositivo lo permite) <input id="pref-vibration" type="checkbox"><span class="switch-ui"></span></label>
+  <label class="setting-switch">Animaciones suaves <input id="pref-motion" type="checkbox"><span class="switch-ui"></span></label>
+ </div>
+ <div class="settings-group"><div class="settings-group-title"><span class="settings-icon">◷</span><div><h2>Preferencias regionales</h2><p>Formatos para fechas y horarios.</p></div></div>
+  <label>Formato de hora<select id="pref-time"><option value="24">24 horas</option><option value="12">12 horas</option></select></label>
+  <label>Formato de fecha<select id="pref-date"><option value="dmy">DD/MM/AAAA</option><option value="mdy">MM/DD/AAAA</option></select></label>
+  <label>Idioma<select id="pref-language"><option value="es">Español</option></select></label>
+ </div>
+ <div class="settings-group"><div class="settings-group-title"><span class="settings-icon">♧</span><div><h2>Notificaciones</h2><p>Los avisos dependen del permiso del dispositivo y de que el servicio gratuito esté disponible.</p></div></div>
+  <label class="setting-switch">Permitir notificaciones en este dispositivo <input id="pref-notifications" type="checkbox"><span class="switch-ui"></span></label>
+  <p id="notification-status" class="message" aria-live="polite">Todavía no se ha solicitado permiso para notificaciones.</p>
+ </div>
+ <div class="settings-actions"><button class="btn ghost" id="settings-reset" type="button">Restaurar ajustes originales</button><p id="settings-message" class="message" aria-live="polite"></p></div>
+ <p class="settings-version">BARBER SHOP – AFY · Desarrollada por Armando Flores</p>
+</section>
+</main>
+<nav class="bottom-nav" aria-label="Navegación principal">
+ <button type="button" class="nav-item active" data-tab="home"><span class="nav-symbol">⌂</span><span>Inicio</span></button>
+ <button type="button" class="nav-item" data-tab="settings"><span class="nav-symbol">⚙</span><span>Configuración</span></button>
+ <button type="button" class="nav-item" data-tab="owner"><span class="nav-symbol">▣</span><span>Panel de control</span></button>
+</nav>
+<div id="owner-hint" class="owner-hint" hidden>Para entrar al panel, primero abre la barbería que administras y después selecciona «Panel de control».</div>
+<footer>AFY DIGITAL · <strong>INTELIGENTE · SENCILLO · ÚTIL</strong><br>Desarrollada por Armando Flores</footer>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script type="module" src="./app.js"></script>
 </body></html>
