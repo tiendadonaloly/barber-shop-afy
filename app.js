@@ -5,10 +5,11 @@ const SUPABASE_KEY='sb_publishable_AQCEkdZ6lIxxWnOFRC76Og_hzoTIkF5';
 const TURNSTILE_SITE_KEY='0x4AAAAAAHMth-2tSAPvfFVP';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let shops=[],shop=null,chosenDay=null,chosenSlot=null,slots=[],turnstileToken='',turnstileWidget=null;
+let shops=[],shop=null,chosenDay=null,chosenSlot=null,slots=[],turnstileToken='',turnstileWidget=null,turnstileTimer=null;
 
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const time=t=>String(t??'').slice(0,5);
+const localDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dateLabel=d=>new Intl.DateTimeFormat('es',{weekday:'short',day:'numeric',month:'short'}).format(new Date(d+'T12:00:00'));
 function show(section){$('directory').hidden=section!=='directory';$('shop-view').hidden=section!=='shop';$('admin-view').hidden=section!=='admin'}
 function setMessage(id,text){$(id).textContent=text}
@@ -27,7 +28,7 @@ async function openShop(slug){
  chosenSlot=null;$('booking').hidden=true;show('shop');renderDates();await loadSlots();history.replaceState({},'',location.pathname+'?barber='+encodeURIComponent(slug));
 }
 function renderDates(){
- const today=new Date();const dates=Array.from({length:14},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()+i);return d.toISOString().slice(0,10)});
+ const today=new Date();const dates=Array.from({length:14},(_,i)=>{const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);return localDate(d)});
  if(!chosenDay||!dates.includes(chosenDay))chosenDay=dates[0];
  $('dates').innerHTML=dates.map(d=>'<button class="date-btn '+(d===chosenDay?'active':'')+'" data-day="'+d+'"><small>'+escapeHTML(new Intl.DateTimeFormat('es',{weekday:'short'}).format(new Date(d+'T12:00:00')) )+'</small><strong>'+d.slice(8,10)+'</strong><small>'+escapeHTML(new Intl.DateTimeFormat('es',{month:'short'}).format(new Date(d+'T12:00:00')) )+'</small></button>').join('');
  $('dates').querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',async()=>{chosenDay=b.dataset.day;chosenSlot=null;$('booking').hidden=true;renderDates();await loadSlots()}));
@@ -40,10 +41,10 @@ async function loadSlots(){
  $('slots').querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>selectSlot(b.dataset.slot)));
 }
 function selectSlot(id){
- chosenSlot=slots.find(s=>s.id===id);$('selected-time').textContent='Horario: '+time(chosenSlot.start_time);$('booking').hidden=false;$('booking-message').textContent='';$('confirm').disabled=true;turnstileToken='';$('turnstile').innerHTML='';turnstileWidget=null;renderTurnstile();
+ if(turnstileTimer)clearInterval(turnstileTimer);chosenSlot=slots.find(s=>s.id===id);$('selected-time').textContent='Horario: '+time(chosenSlot.start_time);$('booking').hidden=false;$('booking-message').textContent='';$('confirm').disabled=true;turnstileToken='';$('turnstile').innerHTML='';turnstileWidget=null;renderTurnstile();
 }
 function renderTurnstile(){
- let count=0;const timer=setInterval(()=>{if(window.turnstile&&chosenSlot){clearInterval(timer);turnstileWidget=window.turnstile.render($('turnstile'),{sitekey:TURNSTILE_SITE_KEY,callback:token=>{turnstileToken=token;$('confirm').disabled=false},'expired-callback':()=>{turnstileToken='';$('confirm').disabled=true},'error-callback':()=>{turnstileToken='';$('confirm').disabled=true;setMessage('booking-message','No se pudo cargar la verificación de seguridad.')}})}else if(++count>40)clearInterval(timer)},250);
+ if(turnstileTimer)clearInterval(turnstileTimer);let count=0;turnstileTimer=setInterval(()=>{if(window.turnstile&&chosenSlot){clearInterval(turnstileTimer);turnstileTimer=null;turnstileWidget=window.turnstile.render($('turnstile'),{sitekey:TURNSTILE_SITE_KEY,callback:token=>{turnstileToken=token;$('confirm').disabled=false},'expired-callback':()=>{turnstileToken='';$('confirm').disabled=true},'error-callback':()=>{turnstileToken='';$('confirm').disabled=true;setMessage('booking-message','No se pudo cargar la verificación de seguridad.')}})}else if(++count>40){clearInterval(turnstileTimer);turnstileTimer=null;setMessage('booking-message','No se pudo cargar la verificación. Comprueba la conexión VPN y vuelve a seleccionar el horario.')}},250);
 }
 $('confirm').addEventListener('click',async()=>{
  const name=$('customer-name').value.trim(),phone=$('customer-phone').value.trim();
@@ -68,12 +69,12 @@ $('login-form').addEventListener('submit',async e=>{
  $('login').hidden=true;$('admin-panel').hidden=false;await loadAdminSlots();
 });
 async function loadAdminSlots(){
- const {data,error}=await supabase.from('booking_slots').select('id,slot_date,start_time,status').eq('barbershop_id',shop.id).gte('slot_date',new Date().toISOString().slice(0,10)).order('slot_date').order('start_time');
+ const {data,error}=await supabase.from('booking_slots').select('id,slot_date,start_time,status').eq('barbershop_id',shop.id).gte('slot_date',localDate(new Date())).order('slot_date').order('start_time');
  if(error){$('admin-slots').textContent='No se pudo cargar la agenda.';return}
  $('admin-slots').innerHTML=data?.length?data.map(s=>'<div class="admin-row"><span>'+dateLabel(s.slot_date)+' · '+time(s.start_time)+' · '+escapeHTML(s.status)+'</span><span>'+(s.status==='available'?'<button class="btn ghost" data-status="blocked" data-id="'+s.id+'">Bloquear</button>':'')+(s.status==='blocked'?'<button class="btn ghost" data-status="available" data-id="'+s.id+'">Habilitar</button>':'')+'</span></div>').join(''):'<p class="muted">No hay horarios futuros.</p>';
  $('admin-slots').querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await supabase.from('booking_slots').update({status:b.dataset.status}).eq('id',b.dataset.id);if(error)alert('No se pudo actualizar el horario.');await loadAdminSlots()}));
 }
-$('slot-date').min=new Date().toISOString().slice(0,10);
+$('slot-date').min=localDate(new Date());
 $('slot-form').addEventListener('submit',async e=>{e.preventDefault();const {error}=await supabase.from('booking_slots').insert({barbershop_id:shop.id,slot_date:$('slot-date').value,start_time:$('slot-time').value,status:'available'});if(error){setMessage('slot-message','No se pudo agregar el horario. Comprueba que no exista ya.');return}setMessage('slot-message','Horario agregado.');await loadAdminSlots()});
 $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();$('admin-panel').hidden=true;$('login').hidden=false});
 await loadShops();
