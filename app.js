@@ -15,7 +15,7 @@ const profileOf=s=>Array.isArray(s?.barbershop_profiles)?s.barbershop_profiles[0
 const safeImageUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}};
 const paletteValues=['clasica','madera_oro','blanco_premium','negro_oro','cobre_cafe','tradicional'];
 function applyPalette(value){document.body.dataset.palette=paletteValues.includes(value)?value:'clasica'}
-function show(section){$('directory').hidden=section!=='directory';$('shop-view').hidden=section!=='shop';$('admin-view').hidden=section!=='admin'}
+function show(section){$('directory').hidden=section!=='directory';$('shop-view').hidden=section!=='shop';$('admin-view').hidden=section!=='admin';const settings=$('settings-view');if(settings)settings.hidden=section!=='settings'}
 function setMessage(id,text){$(id).textContent=text}
 async function loadShops(){
  const list=$('shop-list');list.innerHTML='<p class="muted">Cargando barberías…</p>';
