@@ -125,4 +125,4 @@ window.afyOpenOwnerPanel=async()=>{
 };
 const initialSlug=new URLSearchParams(location.search).get('barber');
 if(initialSlug)await openShop(initialSlug);else{setMessage('directory-message','Abre el enlace directo de tu barbería para consultar sus horarios y reservar.');show('directory');}
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}));
