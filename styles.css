@@ -196,3 +196,23 @@ body[data-mode="auto"]{color-scheme:light}
 @media(max-width:600px){.bottom-nav{width:100%;border-radius:17px 17px 0 0;padding-left:8px;padding-right:8px}.nav-item{min-height:52px}.settings-group{padding:16px}.screen-heading{padding-top:12px}}
 
 #admin-open{display:none!important}
+
+
+/* Navegación principal en tarjetas grandes; sustituye la barra inferior */
+html{scroll-padding-bottom:20px}
+body{padding-bottom:0}
+.app-main{padding-bottom:20px}
+.bottom-nav{position:static;z-index:auto;left:auto;bottom:auto;transform:none;width:min(100% - 30px,940px);margin:20px auto 8px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;background:transparent;border:0;border-radius:0;backdrop-filter:none;box-shadow:none}
+.nav-item{min-width:0;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:15px 9px;border:1px solid rgba(201,170,112,.35);border-radius:19px;background:linear-gradient(145deg,#202329,#121519);color:var(--text);font-size:13px;font-weight:800;letter-spacing:.01em;box-shadow:0 10px 25px rgba(0,0,0,.2);transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.nav-item:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 14px 30px rgba(0,0,0,.28)}
+.nav-item.active{color:var(--gold2);border-color:var(--gold);background:linear-gradient(145deg,rgba(201,170,112,.2),rgba(201,170,112,.07));box-shadow:inset 0 0 0 1px rgba(201,170,112,.12),0 10px 25px rgba(0,0,0,.2)}
+.nav-symbol{font-size:29px;line-height:1.1}
+.nav-item:active{transform:scale(.98)}
+.owner-hint{bottom:18px}
+body[data-mode="light"] .nav-item{background:linear-gradient(145deg,#fff,#f0ede7);color:#34383d;border-color:#d9d0bf}
+body[data-mode="light"] .nav-item.active{color:#74521d;background:linear-gradient(145deg,#fff5df,#f2e6cb);border-color:#b58b4b}
+@media(max-width:600px){
+ .bottom-nav{width:min(100% - 22px,940px);grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px auto 8px}
+ .nav-item{min-height:100px;padding:12px 5px;gap:9px;border-radius:15px;font-size:11px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+ .nav-symbol{font-size:27px}
+}
