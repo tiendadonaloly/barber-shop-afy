@@ -113,6 +113,16 @@ async function loadAdminSlots(){
 $('slot-date').min=localDate(new Date());
 $('slot-form').addEventListener('submit',async e=>{e.preventDefault();const slotDate=$('slot-date').value,slotTime=$('slot-time').value;const {data:existing,error:checkError}=await supabase.from('booking_slots').select('id').eq('barbershop_id',shop.id).eq('slot_date',slotDate).eq('start_time',slotTime).maybeSingle();if(checkError){setMessage('slot-message','No se pudo comprobar si el horario ya existe.');return}if(existing){setMessage('slot-message','Ya existe un horario a esa hora.');return}const {error}=await supabase.from('booking_slots').insert({barbershop_id:shop.id,slot_date:slotDate,start_time:slotTime,status:'available'});if(error){setMessage('slot-message','No se pudo agregar el horario. Comprueba los datos.');return}setMessage('slot-message','Horario agregado.');await loadAdminSlots()});
 $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();$('admin-panel').hidden=true;$('login').hidden=false});
+window.afyOpenOwnerPanel=async()=>{
+ if(!shop){
+  const slug=new URLSearchParams(location.search).get('barber');
+  if(slug)await openShop(slug);
+ }
+ if(!shop)return false;
+ if(!$('admin-view').hidden)return true;
+ $('admin-open').click();
+ return true;
+};
 const initialSlug=new URLSearchParams(location.search).get('barber');
 if(initialSlug)await openShop(initialSlug);else{setMessage('directory-message','Abre el enlace directo de tu barbería para consultar sus horarios y reservar.');show('directory');}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
