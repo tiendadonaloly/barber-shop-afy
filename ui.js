@@ -32,7 +32,7 @@ function playTap(){
 document.addEventListener('DOMContentLoaded',()=>{
  readPrefs();applyPrefs();fillControls();
  document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>{
-  playTap();const tab=button.dataset.tab;
+  const tab=button.dataset.tab;
   if(tab==='settings'){
    for(const id of ['directory','shop-view','admin-view'])if(!$(id).hidden)lastScreen=id;
    setScreen('settings-view');return;
