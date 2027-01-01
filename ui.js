@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const keys=['palette','mode','text','density','contrast','sound','soundType','vibration','motion','time','date','language'];
 const defaults={palette:'negro_oro',mode:'dark',text:'medium',density:'comfortable',contrast:'normal',sound:false,soundType:'pop',vibration:false,motion:true,time:'24',date:'dmy',language:'es'};
 let prefs={...defaults};
-let lastScreen='shop-view';
+let lastScreen=new URLSearchParams(location.search).has('barber')?'shop-view':'directory';
 function readPrefs(){try{const saved=JSON.parse(localStorage.getItem('barber-afy-preferences')||'{}');prefs={...defaults,...saved}}catch{prefs={...defaults}}}
 function applyPrefs(){
  document.body.dataset.palette=prefs.palette;
