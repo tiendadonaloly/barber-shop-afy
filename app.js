@@ -36,14 +36,22 @@ async function openShop(slug){
  const p=profileOf(shop);const logo=safeImageUrl(p?.business_logo_url);const cover=safeImageUrl(p?.cover_url);
  $('shop-logo').hidden=!logo;if(logo)$('shop-logo').src=logo;$('shop-cover').hidden=!cover;if(cover)$('shop-cover').src=cover;applyPalette(p?.theme_palette);
  $('shop-name').textContent=p?.display_name||shop.shop_name;$('shop-info').textContent=[p?.description,p?.address,p?.contact_phone].filter(Boolean).join(' · ')||'Elige el día y el horario que prefieras.';
- chosenSlot=null;$('booking').hidden=true;show('shop');renderDates();await loadSlots();
+ chosenSlot=null;chosenDay=localDate(new Date());$('booking').hidden=true;show('shop');renderDates();await loadSlots();
  const current=new URL(location.href);current.searchParams.set('barber',shop.slug);history.replaceState({},'',current.pathname+current.search);
 }
 function renderDates(){
- const today=new Date();const dates=Array.from({length:14},(_,i)=>{const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);return localDate(d)});
- if(!chosenDay||!dates.includes(chosenDay))chosenDay=dates[0];
- $('dates').innerHTML=dates.map(d=>'<button class="date-btn '+(d===chosenDay?'active':'')+'" data-day="'+d+'"><small>'+escapeHTML(new Intl.DateTimeFormat('es',{weekday:'short'}).format(new Date(d+'T12:00:00')) )+'</small><strong>'+d.slice(8,10)+'</strong><small>'+escapeHTML(new Intl.DateTimeFormat('es',{month:'short'}).format(new Date(d+'T12:00:00')) )+'</small></button>').join('');
- $('dates').querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',async()=>{chosenDay=b.dataset.day;chosenSlot=null;$('booking').hidden=true;renderDates();await loadSlots()}));
+ const today=localDate(new Date());
+ if(!chosenDay)chosenDay=today;
+ const selected=new Date(chosenDay+'T12:00:00');
+ const label=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long'}).format(selected);
+ $('dates').innerHTML='<button class="date-step" id="day-prev" type="button" aria-label="Día anterior" '+(chosenDay<=today?'disabled':'')+'>‹</button><div class="date-current"><small>DÍA SELECCIONADO</small><strong>'+escapeHTML(label)+'</strong></div><button class="date-step" id="day-next" type="button" aria-label="Día siguiente">›</button>';
+ const changeDay=async(delta)=>{
+  const next=new Date(chosenDay+'T12:00:00');next.setDate(next.getDate()+delta);
+  const nextDay=localDate(next);if(nextDay<today)return;
+  chosenDay=nextDay;chosenSlot=null;$('booking').hidden=true;renderDates();await loadSlots();
+ };
+ $('day-prev').addEventListener('click',()=>changeDay(-1));
+ $('day-next').addEventListener('click',()=>changeDay(1));
 }
 async function loadSlots(){
  $('date-label').textContent=dateLabel(chosenDay);$('slots').innerHTML='<p class="muted">Consultando horarios…</p>';
