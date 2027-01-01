@@ -60,10 +60,10 @@ $('confirm').addEventListener('click',async()=>{
   const result=await response.json();if(!response.ok)throw new Error(result.error||'No se pudo completar la reserva.');
   setMessage('booking-message','¡Turno reservado correctamente!');$('customer-name').value='';$('customer-phone').value='';chosenSlot=null;
   setTimeout(()=>{$('booking').hidden=true;loadSlots()},1800);
- }catch(error){setMessage('booking-message',error.message);$('confirm').disabled=false}
+ }catch(error){setMessage('booking-message',error.message);turnstileToken='';$('confirm').disabled=true;if(window.turnstile&&turnstileWidget!==null)window.turnstile.reset(turnstileWidget)}
  finally{$('confirm').textContent='Confirmar turno'}
 });
-$('back').addEventListener('click',()=>{show('directory');applyPalette('clasica');history.replaceState({},'',location.pathname)});
+$('back').addEventListener('click',()=>{if(turnstileTimer)clearInterval(turnstileTimer);turnstileTimer=null;chosenSlot=null;turnstileToken='';if(window.turnstile&&turnstileWidget!==null)window.turnstile.remove(turnstileWidget);turnstileWidget=null;show('directory');applyPalette('clasica');history.replaceState({},'',location.pathname)});
 $('admin-open').addEventListener('click',()=>{show('admin');$('login').hidden=false;$('admin-panel').hidden=true});
 $('admin-back').addEventListener('click',()=>show('shop'));
 $('login-form').addEventListener('submit',async e=>{
