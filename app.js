@@ -63,7 +63,7 @@ $('confirm').addEventListener('click',async()=>{
  }catch(error){setMessage('booking-message',error.message);$('confirm').disabled=false}
  finally{$('confirm').textContent='Confirmar turno'}
 });
-$('back').addEventListener('click',()=>{show('directory');history.replaceState({},'',location.pathname)});
+$('back').addEventListener('click',()=>{show('directory');applyPalette('clasica');history.replaceState({},'',location.pathname)});
 $('admin-open').addEventListener('click',()=>{show('admin');$('login').hidden=false;$('admin-panel').hidden=true});
 $('admin-back').addEventListener('click',()=>show('shop'));
 $('login-form').addEventListener('submit',async e=>{
