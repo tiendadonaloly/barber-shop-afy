@@ -238,3 +238,27 @@ body[data-mode="light"] #settings-view .setting-switch{border-bottom-color:rgba(
 }
 @media(min-width:760px){.hero{margin-top:32px}.shop-head{padding:28px}.panel{padding:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Barra de navegación fija en la parte inferior */
+body{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+.bottom-nav{
+ position:fixed;z-index:100;left:0;right:0;bottom:0;
+ width:100%;max-width:none;margin:0;
+ padding:9px max(12px,env(safe-area-inset-left)) calc(9px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right));
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;
+ background:rgba(13,15,18,.96);
+ border:0;border-top:1px solid rgba(201,170,112,.32);
+ border-radius:17px 17px 0 0;
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ box-shadow:0 -10px 30px rgba(0,0,0,.32);
+}
+.nav-item{min-height:60px;padding:7px 5px;gap:5px;border-radius:12px;font-size:11px;box-shadow:none}
+.nav-symbol{font-size:23px}
+.nav-item:hover{transform:translateY(-1px)}
+.app-main{padding-bottom:22px}
+@media(min-width:760px){
+ .bottom-nav{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+ .nav-item{min-height:64px;font-size:12px}
+}
+body[data-mode="light"] .bottom-nav{background:rgba(250,249,246,.97);border-top-color:#d9d0bf;box-shadow:0 -10px 30px rgba(0,0,0,.12)}
