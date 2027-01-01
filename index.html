@@ -8,6 +8,11 @@
 </head>
 <body>
 <header class="top"><img class="afy-mark" src="./icons/afy-mark.png" alt="Símbolo AFY"><div class="afy">AFY</div><p>DESARROLLADA POR ARMANDO FLORES</p></header>
+<nav class="bottom-nav" aria-label="Navegación principal">
+ <button type="button" class="nav-item active" data-tab="home"><span class="nav-symbol">⌂</span><span>Inicio</span></button>
+ <button type="button" class="nav-item" data-tab="settings"><span class="nav-symbol">⚙</span><span>Configuración</span></button>
+ <button type="button" class="nav-item" data-tab="owner"><span class="nav-symbol">▣</span><span>Panel de control</span></button>
+</nav>
 <main class="wrap app-main">
 <section id="directory"><div class="hero"><span>RESERVAS SENCILLAS · ATENCIÓN PERSONAL</span><h1>Tu próximo corte,<br>sin esperar.</h1><p>Elige tu barbería, consulta los horarios disponibles y reserva tu turno en pocos pasos.</p></div><div class="heading"><h2>Barberías</h2><small id="shop-count"></small></div><div id="shop-list" class="grid"><p class="muted">Cargando barberías…</p></div></section>
 <section id="shop-view" hidden><button class="btn ghost" id="back">← Todas las barberías</button><div class="panel shop-head"><img id="shop-cover" class="shop-cover" alt="" hidden><img id="shop-logo" class="shop-logo" alt="" hidden><span class="eyebrow">RESERVA TU TURNO</span><h1 id="shop-name"></h1><p id="shop-info" class="muted"></p></div><div class="heading"><h2>Selecciona el día</h2><small>Próximos 14 días</small></div><div id="dates" class="dates"></div><div class="heading"><h2>Horarios disponibles</h2><small id="date-label"></small></div><div id="slots" class="slots"></div><div id="booking" class="panel" hidden><h2>Confirmar reserva</h2><p id="selected-time" class="muted"></p><label>Nombre y apellidos<input id="customer-name" maxlength="100" autocomplete="name"></label><label>Teléfono<input id="customer-phone" maxlength="30" autocomplete="tel"></label><div id="turnstile" class="turnstile"></div><button class="btn" id="confirm" disabled>Confirmar turno</button><p id="booking-message" class="message" aria-live="polite"></p></div><button class="text-btn" id="admin-open">Acceso del administrador</button></section>
@@ -42,11 +47,7 @@
  <p class="settings-version">BARBER SHOP – AFY · Desarrollada por Armando Flores</p>
 </section>
 </main>
-<nav class="bottom-nav" aria-label="Navegación principal">
- <button type="button" class="nav-item active" data-tab="home"><span class="nav-symbol">⌂</span><span>Inicio</span></button>
- <button type="button" class="nav-item" data-tab="settings"><span class="nav-symbol">⚙</span><span>Configuración</span></button>
- <button type="button" class="nav-item" data-tab="owner"><span class="nav-symbol">▣</span><span>Panel de control</span></button>
-</nav>
+
 <div id="owner-hint" class="owner-hint" hidden>Para entrar al panel, primero abre la barbería que administras y después selecciona «Panel de control».</div>
 <footer>AFY DIGITAL · <strong>INTELIGENTE · SENCILLO · ÚTIL</strong><br>Desarrollada por Armando Flores</footer>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
