@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if(tab==='home'){
    if(!$('settings-view').hidden){setScreen(lastScreen);return}
-   if(!$('admin-view').hidden){$('admin-back').click();return}
+   if(!$('admin-view').hidden){$('admin-back').click();setScreen('shop-view');return}
    if(!$('shop-view').hidden){$('back').click();return}
    setScreen('directory');return;
   }
