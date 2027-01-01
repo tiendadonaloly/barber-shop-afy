@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const keys=['palette','mode','text','density','contrast','sound','soundType','vibration','motion','time','date','language'];
 const defaults={palette:'negro_oro',mode:'dark',text:'medium',density:'comfortable',contrast:'normal',sound:false,soundType:'pop',vibration:false,motion:true,time:'24',date:'dmy',language:'es'};
 let prefs={...defaults};
-let lastScreen='directory';
+let lastScreen='shop-view';
 function readPrefs(){try{const saved=JSON.parse(localStorage.getItem('barber-afy-preferences')||'{}');prefs={...defaults,...saved}}catch{prefs={...defaults}}}
 function applyPrefs(){
  document.body.dataset.palette=prefs.palette;
@@ -40,14 +40,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(tab==='home'){
    if(!$('settings-view').hidden){setScreen(lastScreen);return}
    if(!$('admin-view').hidden){$('admin-back').click();setScreen('shop-view');return}
-   if(!$('shop-view').hidden){$('back').click();return}
-   setScreen('directory');return;
+   setScreen($('shop-view').hidden?'directory':'shop-view');return;
   }
   if(tab==='owner'){
    if(!$('settings-view').hidden)setScreen(lastScreen);
    if(!$('shop-view').hidden){$('admin-open').click();setScreen('admin-view');return}
    if(!$('admin-view').hidden)return;
-   toast('Para entrar al panel, abre primero la barbería que administras y vuelve a tocar «Panel de control».');
+   toast('Este enlace todavía no está asociado a una barbería. Abre el enlace directo de tu negocio para entrar a su panel.');
   }
  }));
  const map={palette:'palette',mode:'mode',text:'text',density:'density',contrast:'contrast',sound:'sound',soundType:'soundType',vibration:'vibration',motion:'motion',time:'time',date:'date',language:'language'};
