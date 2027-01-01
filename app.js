@@ -14,7 +14,7 @@ const dateLabel=d=>new Intl.DateTimeFormat('es',{weekday:'short',day:'numeric',m
 const profileOf=s=>Array.isArray(s?.barbershop_profiles)?s.barbershop_profiles[0]:s?.barbershop_profiles;
 const safeImageUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}};
 const paletteValues=['clasica','madera_oro','blanco_premium','negro_oro','cobre_cafe','tradicional'];
-function applyPalette(value){document.body.dataset.palette=paletteValues.includes(value)?value:'clasica'}
+function applyPalette(value){let personal=null;try{personal=JSON.parse(localStorage.getItem('barber-afy-preferences')||'null')?.palette}catch{}document.body.dataset.palette=paletteValues.includes(personal)?personal:(paletteValues.includes(value)?value:'clasica')}
 function show(section){$('directory').hidden=section!=='directory';$('shop-view').hidden=section!=='shop';$('admin-view').hidden=section!=='admin';const settings=$('settings-view');if(settings)settings.hidden=section!=='settings'}
 function setMessage(id,text){$(id).textContent=text}
 async function loadShops(){
