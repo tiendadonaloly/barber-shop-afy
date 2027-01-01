@@ -31,7 +31,7 @@ function playTap(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
  readPrefs();applyPrefs();fillControls();
- document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',async()=>{
   const tab=button.dataset.tab;
   if(tab==='settings'){
    for(const id of ['directory','shop-view','admin-view'])if(!$(id).hidden)lastScreen=id;
@@ -44,9 +44,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if(tab==='owner'){
    if(!$('settings-view').hidden)setScreen(lastScreen);
-   if(!$('shop-view').hidden){$('admin-open').click();setScreen('admin-view');return}
    if(!$('admin-view').hidden)return;
-   toast('Este enlace todavía no está asociado a una barbería. Abre el enlace directo de tu negocio para entrar a su panel.');
+   const opened=await window.afyOpenOwnerPanel?.();
+   if(opened){setScreen('admin-view');return}
+   toast('Para abrir el panel privado, utiliza el enlace directo de la barbería que administras. No se mostrará una lista pública de barberías.');
   }
  }));
  const map={palette:'palette',mode:'mode',text:'text',density:'density',contrast:'contrast',sound:'sound',soundType:'soundType',vibration:'vibration',motion:'motion',time:'time',date:'date',language:'language'};
