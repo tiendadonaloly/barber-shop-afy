@@ -4,3 +4,5 @@
 .shop-logo{display:block;max-width:110px;max-height:90px;object-fit:contain;margin:0 auto 12px;border-radius:10px}.shop-cover{display:block;width:calc(100% + 34px);max-width:none;height:130px;object-fit:cover;margin:-17px -17px 16px;border-radius:15px 15px 0 0}.shop-card .shop-logo{max-width:100%;width:100%;height:100px;margin:0 0 12px}.booking-detail{display:block;color:var(--muted);margin-top:5px;line-height:1.5}.panel select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#10100f;color:var(--text);font:inherit}
 
 body[data-palette="madera_oro"]{--gold:#a87945;--gold2:#dfb77a}body[data-palette="blanco_premium"]{--gold:#aeb6c2;--gold2:#f1f4f8}body[data-palette="negro_oro"]{--gold:#c9aa70;--gold2:#e3c995}body[data-palette="cobre_cafe"]{--gold:#a65e43;--gold2:#df9b78}body[data-palette="tradicional"]{--gold:#a52d35;--gold2:#e36b70}
+
+.afy-mark{display:block;width:64px;height:64px;object-fit:contain;margin:0 auto 7px}
