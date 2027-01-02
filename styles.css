@@ -343,3 +343,15 @@ body[data-mode="light"] .agenda-empty{color:#66645e;background:rgba(0,0,0,.02);b
  .agenda-card .slot{min-height:70px}
 }
 @media(min-width:700px){.agenda-card{padding:26px}.agenda-card .slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}}
+
+
+/* Carga directa de imágenes desde la galería del dispositivo */
+.image-upload-field{display:grid;gap:10px;margin:18px 0;padding:15px;border:1px solid rgba(201,170,112,.24);border-radius:14px;background:rgba(255,255,255,.025)}
+.image-upload-title{font-size:13px;font-weight:800;color:var(--text)}
+.image-upload-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.image-file-input{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important}
+.image-upload-button{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-height:42px!important;margin:0!important;padding:10px 15px!important;cursor:pointer}
+.image-upload-note{min-width:0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.image-upload-preview{display:block;width:112px;height:112px;object-fit:contain;padding:8px;border:1px solid rgba(201,170,112,.35);border-radius:14px;background:#090b0d}
+.image-upload-preview.cover-preview{width:100%;height:150px;object-fit:cover}
+.image-upload-button:focus-within{outline:2px solid var(--gold2);outline-offset:3px}
