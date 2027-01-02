@@ -82,11 +82,21 @@ $('confirm').addEventListener('click',async()=>{
 $('admin-open').addEventListener('click',()=>{show('admin');$('login').hidden=false;$('admin-panel').hidden=true});
 $('admin-back').addEventListener('click',()=>show('shop'));
 $('login-form').addEventListener('submit',async e=>{
- e.preventDefault();const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
- if(error){setMessage('login-message','No se pudo iniciar sesión. Comprueba tus datos.');return}
- const {data:member,error:memberError}=await supabase.from('barbershop_members').select('member_role').eq('barbershop_id',shop.id).eq('user_id',data.user.id).maybeSingle();
- if(memberError||!member||member.member_role!=='owner'){await supabase.auth.signOut();setMessage('login-message','Esta cuenta no es propietaria de esta barbería.');return}
- $('login').hidden=true;$('admin-panel').hidden=false;loadShopProfile();await loadAdminSlots();
+ e.preventDefault();
+ const button=$('login-form').querySelector('button[type="submit"],button:not([type])');
+ button.disabled=true;button.textContent='Verificando…';setMessage('login-message','Conectando con el acceso seguro…');
+ try{
+  if(!shop?.id)throw new Error('No se ha identificado la barbería. Abre el enlace exclusivo de tu barbería y vuelve a intentarlo.');
+  const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)throw new Error(error.message||'No se pudo iniciar sesión.');
+  const {data:member,error:memberError}=await supabase.from('barbershop_members').select('member_role').eq('barbershop_id',shop.id).eq('user_id',data.user.id).maybeSingle();
+  if(memberError)throw new Error('La cuenta inició sesión, pero no se pudo comprobar el permiso de propietario: '+memberError.message);
+  if(!member||member.member_role!=='owner'){await supabase.auth.signOut();throw new Error('El correo inició sesión, pero no está registrado como propietario de esta barbería.');}
+  $('login').hidden=true;$('admin-panel').hidden=false;setMessage('login-message','');loadShopProfile();await loadAdminSlots();
+ }catch(error){
+  setMessage('login-message','No se pudo abrir el panel: '+(error?.message||'Error desconocido. Comprueba la conexión VPN e inténtalo de nuevo.'));
+  $('login-message').scrollIntoView({behavior:'smooth',block:'center'});
+ }finally{button.disabled=false;button.textContent='Entrar'}
 });
 let pendingLogoFile=null,pendingCoverFile=null;
 function showProfileImage(kind,url,file=null){
