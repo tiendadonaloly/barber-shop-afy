@@ -371,3 +371,28 @@ body[data-mode="light"] .agenda-card .slot.slot-booked:disabled{background:linea
 body[data-mode="light"] .agenda-card .slot.slot-booked:disabled .slot-time{color:#352326!important}
 body[data-mode="light"] .agenda-card .slot.slot-booked:disabled .slot-range{color:#855c60!important}
 body[data-mode="light"] .agenda-card .slot .slot-status-booked{color:#c51f32!important}
+
+
+/* ACA BARBER SHOP — tarjetas premium negro y dorado, con interacción táctil */
+#slots .slot.slot-available{
+ position:relative;isolation:isolate;overflow:hidden;min-height:82px;padding:13px 7px;
+ border:1px solid rgba(212,175,95,.62)!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#242019 0%,#11100e 58%,#1c1811 100%)!important;
+ color:#f8f1df!important;box-shadow:inset 0 1px 0 rgba(255,226,157,.15),0 5px 14px rgba(0,0,0,.22),0 0 0 1px rgba(212,175,95,.06);
+ transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+#slots .slot.slot-available::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(120deg,transparent 18%,rgba(238,202,126,.10) 48%,transparent 76%);opacity:.55;transition:opacity .2s ease}
+#slots .slot.slot-available .slot-time{color:#f7e4b2!important;text-shadow:0 1px 10px rgba(225,184,91,.16);font-weight:850}
+#slots .slot.slot-available .slot-status-available{color:#dfbd73!important;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+#slots .slot.slot-available .slot-range{color:#c5bda9!important}
+#slots .slot.slot-available:hover,#slots .slot.slot-available:focus-visible{transform:translateY(-3px);border-color:#f0cd7a!important;background:linear-gradient(145deg,#342a18,#17130d 68%,#292013)!important;box-shadow:inset 0 1px 0 rgba(255,231,174,.24),0 10px 24px rgba(0,0,0,.34),0 0 0 2px rgba(218,179,96,.13),0 0 18px rgba(218,179,96,.13);outline:none}
+#slots .slot.slot-available:hover::before,#slots .slot.slot-available:focus-visible::before{opacity:1}
+#slots .slot.slot-available:active{transform:scale(.965);box-shadow:inset 0 2px 8px rgba(0,0,0,.3),0 0 0 2px rgba(232,194,112,.25)}
+#slots .slot.slot-booked:disabled{min-height:82px;border-radius:16px!important}
+#slots .slot.slot-blocked:disabled{min-height:82px;border-radius:16px!important;opacity:.8}
+@media(prefers-reduced-motion:reduce){#slots .slot{transition:none!important}}
+body[data-mode="light"] #slots .slot.slot-available{background:linear-gradient(145deg,#fffaf0,#f0e4c9)!important;color:#292216!important;border-color:#bd984d!important;box-shadow:inset 0 1px 0 #fff,0 5px 14px rgba(85,63,24,.12)}
+body[data-mode="light"] #slots .slot.slot-available .slot-time{color:#332714!important}
+body[data-mode="light"] #slots .slot.slot-available .slot-range{color:#786a50!important}
+body[data-mode="light"] #slots .slot.slot-available .slot-status-available{color:#8b641b!important}
+body[data-mode="light"] #slots .slot.slot-available:hover,body[data-mode="light"] #slots .slot.slot-available:focus-visible{background:linear-gradient(145deg,#fff3d5,#e9d4a6)!important;border-color:#9e741f!important;box-shadow:0 9px 20px rgba(85,63,24,.18),0 0 0 2px rgba(174,130,43,.14)}
