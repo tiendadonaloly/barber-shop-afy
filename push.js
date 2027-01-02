@@ -3,6 +3,10 @@ const SUPABASE_KEY='sb_publishable_AQCEkdZ6lIxxWnOFRC76Og_hzoTIkF5';
 const PUSH_URL=SUPABASE_URL+'/functions/v1/push-subscriptions';
 const $=id=>document.getElementById(id);
 let cachedPublicKey=null;
+const PENDING_BOOKINGS_KEY='afy-pending-push-bookings-v1';
+function readPendingBookings(){try{const value=JSON.parse(localStorage.getItem(PENDING_BOOKINGS_KEY)||'[]');return Array.isArray(value)?value.filter(x=>x&&typeof x.bookingId==='string'&&typeof x.customerPhone==='string'):[]}catch{return []}}
+function rememberPendingBooking(bookingId,customerPhone){if(!bookingId||!customerPhone)return;const items=readPendingBookings().filter(x=>x.bookingId!==bookingId);items.push({bookingId,customerPhone,createdAt:Date.now()});try{localStorage.setItem(PENDING_BOOKINGS_KEY,JSON.stringify(items.slice(-25)))}catch{}}
+window.afyRememberBookingForPush=rememberPendingBooking;
 
 function decodeBase64Url(value){
  const padded=value.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-value.length%4)%4);
@@ -57,13 +61,18 @@ window.afyAttachPushToBooking=async(bookingId,phone)=>{
 window.afyEnablePush=async()=>{
  await ensurePermission();
  const subscription=await getPushSubscription();
- let message='Avisos activados en este dispositivo. Al confirmar un turno, se vinculará el recordatorio automáticamente.';
- const pending=window.__afyLastBookingForPush;
- if(pending?.bookingId&&pending?.customerPhone){
-  const linked=await attachCustomerBooking(pending.bookingId,pending.customerPhone,subscription);
-  if(linked.ok)message='Avisos activados y vinculados a tu turno confirmado.';
+ const last=window.__afyLastBookingForPush;
+ if(last?.bookingId&&last?.customerPhone)rememberPendingBooking(last.bookingId,last.customerPhone);
+ const pending=readPendingBookings();
+ let linkedCount=0,failedCount=0;
+ for(const booking of pending){
+  try{const result=await attachCustomerBooking(booking.bookingId,booking.customerPhone,subscription);if(result?.ok)linkedCount++;else failedCount++;}
+  catch(error){failedCount++;console.warn('No se pudo vincular un recordatorio pendiente.',error);}
  }
- return {message};
+ let message='Avisos activados en este dispositivo. Las próximas reservas se vincularán automáticamente.';
+ if(pending.length&&linkedCount)message=`Avisos activados y vinculados a ${linkedCount===1?'tu turno':linkedCount+' turnos'} confirmado(s).`;
+ else if(pending.length&&failedCount)message='Avisos activados, pero no se pudo verificar una reserva pendiente. Comprueba el teléfono utilizado al reservar.';
+ return {message,linkedCount,failedCount};
 };
 window.afyDisablePush=async()=>{
  if(!('serviceWorker'in navigator))return;
