@@ -357,6 +357,6 @@ body[data-mode="light"] .agenda-empty{color:#66645e;background:rgba(0,0,0,.02);b
 .image-upload-button:focus-within{outline:2px solid var(--gold2);outline-offset:3px}
 
 
-/* Mantener visible el error de acceso por encima de la navegación inferior fija */
-#login-message:empty{display:none}
-#login-message:not(:empty){position:fixed;z-index:100000;left:14px;right:14px;bottom:calc(126px + env(safe-area-inset-bottom));width:auto;max-width:620px;margin:0 auto;padding:14px 16px;border:1px solid var(--gold);border-radius:13px;background:#191a1c;color:var(--gold2);font-size:13px;line-height:1.55;text-align:center;box-shadow:var(--shadow)}
+/* Mensaje de acceso dentro del formulario: nunca queda debajo de la navegación. */
+#login-message{position:relative!important;z-index:1!important;display:block!important;width:100%!important;max-width:none!important;margin:12px 0 0!important;padding:12px 14px!important;border:1px solid var(--gold)!important;border-radius:13px!important;background:#191a1c!important;color:var(--gold2)!important;font-size:13px!important;line-height:1.6!important;text-align:left!important;overflow-wrap:anywhere!important;box-shadow:none!important;}
+#login-message:empty{display:none!important}
