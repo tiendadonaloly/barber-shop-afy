@@ -6,6 +6,8 @@ let lastScreen=new URLSearchParams(location.search).has('barber')?'shop-view':'d
 function readPrefs(){try{const saved=JSON.parse(localStorage.getItem('barber-afy-preferences')||'{}');prefs={...defaults,...saved}}catch{prefs={...defaults}}}
 function applyPrefs(){
  document.body.dataset.palette=prefs.palette;
+ document.documentElement.lang=prefs.language==='en'?'en':'es';
+ window.afySetLanguage?.(prefs.language);
  document.body.dataset.mode=prefs.mode;
  document.body.dataset.text=prefs.text;
  document.body.dataset.density=prefs.density;
