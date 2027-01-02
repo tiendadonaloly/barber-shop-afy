@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11110f"><meta name="description" content="Reserva tu turno en tu barbería de forma sencilla.">
 <title>BARBER SHOP – AFY</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icons/icon-192.png"><link rel="stylesheet" href="./styles.css?v=afy-time-25">
+<link rel="apple-touch-icon" href="./icons/icon-192.png"><link rel="stylesheet" href="./styles.css?v=afy-live-clock-26">
 </head>
 <body>
-<header class="top" aria-label="Marca del desarrollador"><img class="afy-mark" src="./icons/icon.svg" alt="Logotipo AFY, marca protegida"><div class="brand-credit"><div class="afy">AFY</div><p>DESARROLLADA POR ARMANDO FLORES</p></div></header>
+<header class="top" aria-label="Marca del desarrollador"><img class="afy-mark" src="./icons/icon.svg" alt="Logotipo AFY, marca protegida"><div class="brand-credit"><div class="afy">AFY</div><p>DESARROLLADA POR ARMANDO FLORES</p></div><div class="afy-live-clock" role="timer" aria-label="Hora local en tiempo real"><span class="afy-clock-face" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.1"/><path d="M12 6.7v5.7l3.6 2.1"/></svg></span><span class="afy-clock-copy"><strong id="afy-live-time">--:--</strong><small>HORA LOCAL</small></span></div></header>
 <nav class="bottom-nav" aria-label="Navegación principal" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;width:100%;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;background:rgba(13,15,18,.98);border:0;border-top:1px solid rgba(201,170,112,.4);border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.32)">
  <button type="button" class="nav-item active" data-tab="home"><span class="nav-symbol">⌂</span><span>Inicio</span></button>
  <button type="button" class="nav-item" data-tab="settings"><span class="nav-symbol">⚙</span><span>Configuración</span></button>
@@ -54,6 +54,9 @@
 <div class="afy-developer-contact"><span class="afy-contact-kicker">¿TIENES UN PROYECTO EN MENTE?</span><span class="afy-developer-pending">Contacto directo del desarrollador próximamente</span><small>Armando Flores · AFY</small></div>
 
 <script>
+(()=>{const node=document.getElementById('afy-live-time');if(!node)return;const formatter=new Intl.DateTimeFormat('es-CU',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});const update=()=>{node.textContent=formatter.format(new Date()).replace(/\\s+/g,' ').replace(/a\\. ?m\\./i,'a. m.').replace(/p\\. ?m\\./i,'p. m.');};update();setInterval(update,1000);})();
+</script>
+<script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (window.__afyControllerReloaded) return;
@@ -63,5 +66,5 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script type="module" src="./app.js?v=afy-25"></script><script type="module" src="./ui.js?v=afy-25"></script>
+<script type="module" src="./app.js?v=afy-26"></script><script type="module" src="./ui.js?v=afy-26"></script>
 </body></html>
