@@ -467,3 +467,14 @@ body[data-mode="light"] .service-card.is-selected{background:linear-gradient(145
 body[data-mode="light"] .services-total,body[data-mode="light"] .booking-services-summary{color:#5b451e;background:#fbf3e2;border-color:#d8c49b}
 @media(max-width:360px){.services-panel{padding:15px}.service-grid{gap:7px}.service-card{padding:12px;min-height:116px}.service-card strong{font-size:12px}.service-price{font-size:15px}}
 @media(min-width:700px){.service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.service-create-form{grid-template-columns:2fr 1fr auto;align-items:end}.service-create-form .btn{min-height:48px}}
+
+
+/* Instalación PWA: acceso visible, compacto y dorado */
+.install-app-wrap{display:flex;flex-direction:column;align-items:center;gap:7px;margin:10px auto 14px;padding:0 14px;text-align:center}
+.install-app-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;width:min(100%,340px);padding:11px 20px;border:1px solid #f0d28d;border-radius:14px;background:linear-gradient(145deg,#e6c477,#b88d3f 58%,#8d692b);color:#17130b;font:900 12px/1.2 'Manrope',sans-serif;letter-spacing:.09em;box-shadow:0 7px 20px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,246,213,.6);cursor:pointer;transition:transform .18s,filter .18s}
+.install-app-button:hover,.install-app-button:focus-visible{filter:brightness(1.08);transform:translateY(-2px);outline:2px solid rgba(225,193,126,.45);outline-offset:3px}
+.install-app-button:active{transform:scale(.98)}
+.install-app-button[hidden],.install-app-help[hidden]{display:none!important}
+.install-app-help{width:min(100%,460px);margin:0;padding:10px 13px;border:1px solid rgba(201,170,112,.32);border-radius:12px;background:rgba(201,170,112,.08);color:#e7d4aa;font-size:11px;line-height:1.55}
+body[data-mode="light"] .install-app-help{background:#fbf3e2;color:#60491f;border-color:#d8c49b}
+@media(prefers-reduced-motion:reduce){.install-app-button{transition:none}}
