@@ -527,3 +527,18 @@ body[data-contrast="high"] .muted,body[data-contrast="high"] .message,body[data-
 body[data-contrast="high"] .panel,body[data-contrast="high"] .shop-card,body[data-contrast="high"] .settings-group,body[data-contrast="high"] .slot,body[data-contrast="high"] .date-btn{border-color:#aab2bb!important}
 body[data-contrast="high"] button:focus-visible,body[data-contrast="high"] input:focus-visible,body[data-contrast="high"] select:focus-visible{outline:3px solid #fff!important;outline-offset:3px}
 @media(prefers-color-scheme:light){body[data-mode="auto"]{color-scheme:light;--bg:#f1f0ed;--surface:#fff;--surface-2:#fff;--surface-3:#eeeae2;--line:#d5d0c6;--text:#202124;--muted:#555d66;background:linear-gradient(180deg,#f8f7f4,#eceae5)}body[data-mode="auto"] .panel,body[data-mode="auto"] .shop-card,body[data-mode="auto"] .settings-group{background:linear-gradient(145deg,#fff,#f4f1eb);color:#202124}body[data-mode="auto"] .settings-group select,body[data-mode="auto"] .panel input,body[data-mode="auto"] .panel select{background:#fff;color:#202124;border-color:#d5cbbb}}
+
+
+/* Giro continuo de los dos bastones clásicos de barbería */
+.barber-pole{
+  background-size:34px 34px;
+  background-position:0 0;
+  animation:afy-barber-pole-spin 1.15s linear infinite;
+  will-change:background-position;
+}
+@keyframes afy-barber-pole-spin{
+  from{background-position:0 0}
+  to{background-position:34px 34px}
+}
+body[data-motion="off"] .barber-pole{animation:none!important}
+@media(prefers-reduced-motion:reduce){.barber-pole{animation:none!important}}
