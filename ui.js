@@ -30,6 +30,7 @@ function playTap(){
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(prefs.soundType==='tap'?520:680,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(prefs.soundType==='tap'?420:360,ctx.currentTime+.055);g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.055,ctx.currentTime+.008);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.075);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08);o.onended=()=>ctx.close()}catch{}
 }
 let deferredInstallPrompt=null;
+let appWasInstalled=false;
 const installButton=$('install-app-button');
 const installHelp=$('install-app-help');
 const isStandalone=()=>window.matchMedia?.('(display-mode: standalone)').matches||window.navigator.standalone===true;
@@ -43,9 +44,10 @@ window.addEventListener('beforeinstallprompt',event=>{
  showInstallButton();
 });
 window.addEventListener('appinstalled',()=>{
+ appWasInstalled=true;
  deferredInstallPrompt=null;
  if(installButton)installButton.hidden=true;
- if(installHelp){installHelp.hidden=false;installHelp.textContent='La aplicación quedó instalada correctamente.'}
+ if(installHelp){installHelp.hidden=false;installHelp.textContent='Chrome confirmó la instalación. Busca el icono de ACA BARBER SHOP en la pantalla de inicio o en el cajón de aplicaciones.'}
 });
 document.addEventListener('DOMContentLoaded',()=>{
  readPrefs();applyPrefs();fillControls();
@@ -55,15 +57,21 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(deferredInstallPrompt){
    const promptEvent=deferredInstallPrompt;
    deferredInstallPrompt=null;
-   await promptEvent.prompt();
-   const choice=await promptEvent.userChoice;
-   if(choice?.outcome==='accepted'){
-    installButton.hidden=true;
+   try{
+    await promptEvent.prompt();
+    const choice=await promptEvent.userChoice;
+    if(choice?.outcome==='accepted'){
+     installHelp.hidden=false;
+     if(!appWasInstalled)installHelp.textContent='Solicitud aceptada. Esperando la confirmación de Chrome; todavía no podemos dar la instalación por terminada.';
+    }else{
+     installHelp.hidden=false;
+     installHelp.textContent='No se completó la instalación. Puedes intentarlo de nuevo desde este botón o desde el menú de Chrome.';
+     showInstallButton();
+    }
+   }catch(error){
     installHelp.hidden=false;
-    installHelp.textContent='Instalación aceptada. Sigue los pasos que muestre el navegador.';
-   }else{
-    installHelp.hidden=false;
-    installHelp.textContent='No se instaló todavía. Puedes volver a intentarlo cuando quieras.';
+    installHelp.textContent='Chrome no pudo completar la instalación. Comprueba que la página esté actualizada y vuelve a intentarlo.';
+    showInstallButton();
    }
    return;
   }
