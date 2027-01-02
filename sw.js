@@ -1,4 +1,4 @@
-const CACHE='barber-afy-v39';
+const CACHE='barber-afy-v40';
 const CORE=['./','./index.html','./styles.css','./app.js','./ui.js','./push.js','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const cache=await caches.open(CACHE);await Promise.all(CORE.map(url=>cache.add(url).catch(()=>null)));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))),self.clients.claim()])));
