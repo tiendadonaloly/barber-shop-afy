@@ -29,8 +29,53 @@ function playTap(){
  if(!prefs.sound)return;
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(prefs.soundType==='tap'?520:680,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(prefs.soundType==='tap'?420:360,ctx.currentTime+.055);g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.055,ctx.currentTime+.008);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.075);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.08);o.onended=()=>ctx.close()}catch{}
 }
+let deferredInstallPrompt=null;
+const installButton=$('install-app-button');
+const installHelp=$('install-app-help');
+const isStandalone=()=>window.matchMedia?.('(display-mode: standalone)').matches||window.navigator.standalone===true;
+function showInstallButton(){
+ if(!installButton)return;
+ installButton.hidden=isStandalone();
+}
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ showInstallButton();
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ if(installButton)installButton.hidden=true;
+ if(installHelp){installHelp.hidden=false;installHelp.textContent='La aplicación quedó instalada correctamente.'}
+});
 document.addEventListener('DOMContentLoaded',()=>{
  readPrefs();applyPrefs();fillControls();
+ showInstallButton();
+ installButton?.addEventListener('click',async()=>{
+  if(isStandalone()){installButton.hidden=true;return}
+  if(deferredInstallPrompt){
+   const promptEvent=deferredInstallPrompt;
+   deferredInstallPrompt=null;
+   await promptEvent.prompt();
+   const choice=await promptEvent.userChoice;
+   if(choice?.outcome==='accepted'){
+    installButton.hidden=true;
+    installHelp.hidden=false;
+    installHelp.textContent='Instalación aceptada. Sigue los pasos que muestre el navegador.';
+   }else{
+    installHelp.hidden=false;
+    installHelp.textContent='No se instaló todavía. Puedes volver a intentarlo cuando quieras.';
+   }
+   return;
+  }
+  installHelp.hidden=false;
+  const ua=navigator.userAgent||'';
+  const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(isIOS){
+   installHelp.textContent='En Safari: toca Compartir y después “Añadir a pantalla de inicio”.';
+  }else{
+   installHelp.textContent='En Chrome: abre el menú ⋮ y elige “Instalar aplicación” o “Añadir a pantalla principal”. Si no aparece, vuelve a intentarlo cuando la página termine de cargar.';
+  }
+ });
  document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',async()=>{
   const tab=button.dataset.tab;
   if(tab==='settings'){
