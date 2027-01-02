@@ -58,7 +58,7 @@ async function loadSlots(){
  const {data,error}=await supabase.from('booking_slots').select('id,slot_date,start_time,end_time,status').eq('barbershop_id',shop.id).eq('slot_date',chosenDay).order('start_time');
  if(error){$('slots').innerHTML='<p class="agenda-empty">No se pudieron consultar los horarios. Comprueba la conexión e inténtalo de nuevo.</p>';return}
  slots=data||[];
- $('slots').innerHTML=slots.length?slots.map(s=>'<button class="slot" data-slot="'+s.id+'" '+(s.status!=='available'?'disabled':'')+'><span class="slot-time">'+time(s.start_time)+'</span>'+(s.end_time?'<span class="slot-range">Hasta '+time(s.end_time)+'</span>':'')+'<span class="slot-status">'+(s.status==='available'?'Disponible':s.status==='booked'?'Ocupado':'No disponible')+'</span></button>').join(''):'<p class="agenda-empty">No hay turnos publicados para este día.</p>';
+ $('slots').innerHTML=slots.length?slots.map(s=>'<button class="slot '+(s.status==='booked'?'slot-booked':s.status==='blocked'?'slot-blocked':'slot-available')+'" data-slot="'+s.id+'" '+(s.status!=='available'?'disabled':'')+'><span class="slot-time">'+time(s.start_time)+'</span>'+(s.end_time?'<span class="slot-range">Hasta '+time(s.end_time)+'</span>':'')+'<span class="slot-status '+(s.status==='booked'?'slot-status-booked':s.status==='blocked'?'slot-status-blocked':'slot-status-available')+'">'+(s.status==='available'?'Disponible':s.status==='booked'?'Ocupado':'No disponible')+'</span></button>').join(''):'<p class="agenda-empty">No hay turnos publicados para este día.</p>';
  $('slots').querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>selectSlot(b.dataset.slot)));
 }
 function selectSlot(id){
