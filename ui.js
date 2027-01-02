@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const map={palette:'palette',mode:'mode',text:'text',density:'density',contrast:'contrast',sound:'sound',soundType:'soundType',vibration:'vibration',motion:'motion',time:'time',date:'date',language:'language'};
  for(const [id,key] of Object.entries(map)){
   const el=$('pref-'+id);if(!el)continue;
-  el.addEventListener('change',()=>{prefs[key]=el.type==='checkbox'?el.checked:el.value;savePrefs();$('settings-message').textContent='Preferencia guardada en este dispositivo.';if(key==='sound'&&prefs.sound)playTap()});
+  el.addEventListener('change',()=>{prefs[key]=el.type==='checkbox'?el.checked:el.value;savePrefs();$('settings-message').textContent='Preferencia guardada en este dispositivo.';if((key==='sound'||key==='soundType')&&prefs.sound)playTap()});
  }
  $('settings-reset')?.addEventListener('click',()=>{prefs={...defaults};savePrefs();fillControls();$('settings-message').textContent='Se restauraron los ajustes originales.'});
  $('pref-notifications')?.addEventListener('change',async e=>{
