@@ -8,9 +8,9 @@ const $=id=>document.getElementById(id);
 let shop=null,chosenDay=null,chosenSlot=null,slots=[],turnstileToken='',turnstileWidget=null,turnstileTimer=null,services=[],selectedServiceIds=new Set(),serviceAreas=[],selectedServiceAreaId='',serviceMode='salon';
 
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const time=t=>{const value=String(t??'').slice(0,5);const match=value.match(/^(\d{1,2}):(\d{2})$/);if(!match)return value;const hour=Number(match[1]),minute=Number(match[2]);if(hour>23||minute>59)return value;const date=new Date(2000,0,1,hour,minute);return new Intl.DateTimeFormat('es',{hour:'numeric',minute:'2-digit',hour12:true}).format(date).replace(/\s+/g,' ').replace(/a\. ?m\./i,'a. m.').replace(/p\. ?m\./i,'p. m.');};
+const time=t=>{const value=String(t??'').slice(0,5);const match=value.match(/^(\d{1,2}):(\d{2})$/);if(!match)return value;const hour=Number(match[1]),minute=Number(match[2]);if(hour>23||minute>59)return value;const date=new Date(2000,0,1,hour,minute);return new Intl.DateTimeFormat('es',{hour:'numeric',minute:'2-digit',hour12:document.body.dataset.time!=='24'}).format(date).replace(/\s+/g,' ').replace(/a\. ?m\./i,'a. m.').replace(/p\. ?m\./i,'p. m.');};
 const localDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const dateLabel=d=>new Intl.DateTimeFormat('es',{weekday:'short',day:'numeric',month:'short'}).format(new Date(d+'T12:00:00'));
+const dateLabel=d=>{const date=new Date(d+'T12:00:00');return document.body.dataset.date==='mdy'?new Intl.DateTimeFormat('es',{weekday:'short',month:'numeric',day:'numeric',year:'numeric'}).format(date):new Intl.DateTimeFormat('es',{weekday:'short',day:'numeric',month:'numeric',year:'numeric'}).format(date)};
 const profileOf=s=>Array.isArray(s?.barbershop_profiles)?s.barbershop_profiles[0]:s?.barbershop_profiles;
 function updateShopWhatsApp(){
  const profile=profileOf(shop)||{};
@@ -52,7 +52,7 @@ function renderDates(){
  const today=localDate(new Date());
  if(!chosenDay)chosenDay=today;
  const selected=new Date(chosenDay+'T12:00:00');
- const label=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long'}).format(selected);
+ const label=document.body.dataset.date==='mdy'?new Intl.DateTimeFormat('es',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(selected):new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(selected);
  $('dates').innerHTML='<button class="date-step" id="day-prev" type="button" aria-label="Día anterior" '+(chosenDay<=today?'disabled':'')+'>‹</button><div class="date-current"><small>DÍA SELECCIONADO</small><strong>'+escapeHTML(label)+'</strong></div><button class="date-step" id="day-next" type="button" aria-label="Día siguiente">›</button>';
  const changeDay=async(delta)=>{
   const next=new Date(chosenDay+'T12:00:00');next.setDate(next.getDate()+delta);
