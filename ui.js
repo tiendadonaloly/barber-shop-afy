@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const keys=['palette','mode','text','density','contrast','sound','soundType','vibration','motion','time','date','language'];
-const defaults={palette:'negro_oro',mode:'dark',text:'medium',density:'comfortable',contrast:'normal',sound:false,soundType:'pop',vibration:false,motion:true,time:'24',date:'dmy',language:'es'};
+const defaults={palette:'negro_oro',mode:'dark',text:'medium',density:'comfortable',contrast:'normal',sound:false,soundType:'pop',vibration:false,motion:true,time:'12',date:'dmy',language:'es'};
 let prefs={...defaults};
 let lastScreen=new URLSearchParams(location.search).has('barber')?'shop-view':'directory';
 function readPrefs(){try{const saved=JSON.parse(localStorage.getItem('barber-afy-preferences')||'{}');prefs={...defaults,...saved}}catch{prefs={...defaults}}}
