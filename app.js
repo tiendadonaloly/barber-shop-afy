@@ -12,6 +12,14 @@ const time=t=>{const value=String(t??'').slice(0,5);const match=value.match(/^(\
 const localDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dateLabel=d=>new Intl.DateTimeFormat('es',{weekday:'short',day:'numeric',month:'short'}).format(new Date(d+'T12:00:00'));
 const profileOf=s=>Array.isArray(s?.barbershop_profiles)?s.barbershop_profiles[0]:s?.barbershop_profiles;
+function updateShopWhatsApp(){
+ const profile=profileOf(shop)||{};
+ const phone=String(profile.contact_phone||'').replace(/\\D/g,'')||(shop?.slug==='barberia-principal'?'5355977605':'');
+ const link=$('service-area-whatsapp');
+ if(!link)return;
+ if(phone){link.href='https://wa.me/'+phone+'?text='+encodeURIComponent('Hola, quisiera consultar disponibilidad y tarifa para un pelado a domicilio en una localidad que no aparece en la lista.');}
+ else link.removeAttribute('href');
+}
 const safeImageUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}};
 const paletteValues=['clasica','madera_oro','blanco_premium','negro_oro','cobre_cafe','tradicional'];
 function applyPalette(value){let personal=null;try{personal=JSON.parse(localStorage.getItem('barber-afy-preferences')||'null')?.palette}catch{}document.body.dataset.palette=paletteValues.includes(personal)?personal:(paletteValues.includes(value)?value:'clasica')}
@@ -34,7 +42,7 @@ async function loadShopBySlug(slug){
 async function openShop(slug){
  const loaded=await loadShopBySlug(slug);
  if(!loaded){show('directory');return}
- const p=profileOf(shop);const logo=safeImageUrl(p?.business_logo_url);const cover=safeImageUrl(p?.cover_url);
+ const p=profileOf(shop);updateShopWhatsApp();const logo=safeImageUrl(p?.business_logo_url);const cover=safeImageUrl(p?.cover_url);
  $('shop-logo').hidden=!logo;if(logo)$('shop-logo').src=logo;$('shop-cover').hidden=!cover;if(cover)$('shop-cover').src=cover;applyPalette(p?.theme_palette);
  $('shop-name').textContent=p?.display_name||shop.shop_name;$('shop-info').textContent=[p?.description,p?.address,p?.contact_phone].filter(Boolean).join(' · ')||'Elige el día y el horario que prefieras.';
  chosenSlot=null;chosenDay=localDate(new Date());selectedServiceIds.clear();selectedServiceAreaId='';serviceMode='salon';document.querySelectorAll('[name="service-mode"]').forEach(el=>el.checked=el.value==='salon');$('booking').hidden=true;show('shop');renderDates();updateServiceModeUI();await Promise.all([loadSlots(),loadServices(),loadServiceAreas()]);
@@ -159,7 +167,7 @@ $('profile-form').addEventListener('submit',async e=>{
   if(error)throw error;
   const shopSlug=shop.slug;pendingLogoFile=null;pendingCoverFile=null;
   $('profile-logo-file').value='';$('profile-cover-file').value='';
-  await loadShopBySlug(shopSlug);
+  await loadShopBySlug(shopSlug);updateShopWhatsApp();
   const p=profileOf(shop)||{};const logo=safeImageUrl(p.business_logo_url),cover=safeImageUrl(p.cover_url);
   $('shop-logo').hidden=!logo;if(logo)$('shop-logo').src=logo;$('shop-cover').hidden=!cover;if(cover)$('shop-cover').src=cover;
   showProfileImage('logo',p.business_logo_url);showProfileImage('cover',p.cover_url);
@@ -204,7 +212,7 @@ function renderServiceAreaOptions(){
 function updateServiceModeUI(){
  const picker=$('service-area-picker'),select=$('customer-service-area'),contact=$('service-area-whatsapp');
  if(picker)picker.hidden=serviceMode!=='home';
- if(contact)contact.hidden=!(serviceMode==='home'&&(select?.value==='other'||!serviceAreas.length));
+ if(contact)contact.hidden=!(serviceMode==='home'&&(select?.value==='other'||!serviceAreas.length)&&contact.hasAttribute('href'));
  if(serviceMode==='home'&&!serviceAreas.length)setMessage('service-area-message','Todavía no hay localidades configuradas. Contacta al barbero por WhatsApp para consultar disponibilidad y precio.');
  else if(serviceMode==='home')setMessage('service-area-message','El desplazamiento se suma una sola vez al total de la reserva.');
  else setMessage('service-area-message','');
