@@ -217,7 +217,7 @@ $('customer-service-area')?.addEventListener('change',e=>{
  selectedServiceAreaId=e.target.value==='other'?'':e.target.value;updateServiceModeUI();
  if(e.target.value==='other')setMessage('service-area-message','Esa localidad debe acordarse directamente con el barbero. Escríbele por WhatsApp para consultar disponibilidad y tarifa.');
 });
-async function loadAdminServiceAreas(){
+async function loadAdminServices(){
  const {data,error}=await supabase.from('barbershop_services').select('id,name,price_cup,is_active,sort_order').eq('barbershop_id',shop.id).order('sort_order').order('name');
  if(error){$('admin-services-list').textContent='No se pudieron cargar los servicios.';return}
  const rows=data||[];
