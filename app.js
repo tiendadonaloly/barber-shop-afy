@@ -76,6 +76,8 @@ $('confirm').addEventListener('click',async()=>{
  try{
   const response=await fetch(SUPABASE_URL+'/functions/v1/secure-booking',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify({slot_id:chosenSlot.id,customer_name:name,customer_phone:phone,service_ids:[...selectedServiceIds],turnstile_token:turnstileToken})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||'No se pudo completar la reserva.');
+  window.__afyLastBookingForPush={bookingId:result.booking_id,customerPhone:phone};
+  if(window.afyAttachPushToBooking)window.afyAttachPushToBooking(result.booking_id,phone).then(pushResult=>{if(pushResult?.ok)setMessage('booking-message','¡Turno reservado correctamente! Recordatorio activado en este dispositivo.');}).catch(()=>{});
   setMessage('booking-message','¡Turno reservado correctamente!');$('customer-name').value='';$('customer-phone').value='';chosenSlot=null;selectedServiceIds.clear();renderCustomerServices();
   setTimeout(()=>{$('booking').hidden=true;loadSlots()},1800);
  }catch(error){setMessage('booking-message',error.message);turnstileToken='';$('confirm').disabled=true;if(window.turnstile&&turnstileWidget!==null)window.turnstile.reset(turnstileWidget)}
@@ -94,7 +96,7 @@ $('login-form').addEventListener('submit',async e=>{
   const {data:member,error:memberError}=await supabase.from('barbershop_members').select('member_role').eq('barbershop_id',shop.id).eq('user_id',data.user.id).maybeSingle();
   if(memberError)throw new Error('La cuenta inició sesión, pero no se pudo comprobar el permiso de propietario: '+memberError.message);
   if(!member||member.member_role!=='owner'){await supabase.auth.signOut();throw new Error('El correo inició sesión, pero no está registrado como propietario de esta barbería.');}
-  $('login').hidden=true;$('admin-panel').hidden=false;setMessage('login-message','');loadShopProfile();await Promise.all([loadAdminSlots(),loadAdminServices()]);
+  $('login').hidden=true;$('admin-panel').hidden=false;const {data:ownerSession}=await supabase.auth.getSession();window.__afyPushContext={barbershopId:shop.id,accessToken:ownerSession.session?.access_token||''};setMessage('login-message','');loadShopProfile();await Promise.all([loadAdminSlots(),loadAdminServices()]);
  }catch(error){
   setMessage('login-message','No se pudo abrir el panel: '+(error?.message||'Error desconocido. Comprueba la conexión VPN e inténtalo de nuevo.'));
   $('login-message').scrollIntoView({behavior:'smooth',block:'center'});
@@ -209,7 +211,7 @@ async function loadAdminSlots(){
 }
 $('slot-date').min=localDate(new Date());
 $('slot-form').addEventListener('submit',async e=>{e.preventDefault();const slotDate=$('slot-date').value,slotTime=$('slot-time').value;const {data:existing,error:checkError}=await supabase.from('booking_slots').select('id').eq('barbershop_id',shop.id).eq('slot_date',slotDate).eq('start_time',slotTime).maybeSingle();if(checkError){setMessage('slot-message','No se pudo comprobar si el horario ya existe.');return}if(existing){setMessage('slot-message','Ya existe un horario a esa hora.');return}const {error}=await supabase.from('booking_slots').insert({barbershop_id:shop.id,slot_date:slotDate,start_time:slotTime,status:'available'});if(error){setMessage('slot-message','No se pudo agregar el horario. Comprueba los datos.');return}setMessage('slot-message','Horario agregado.');await loadAdminSlots()});
-$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();$('admin-panel').hidden=true;$('login').hidden=false});
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();window.__afyPushContext=null;$('admin-panel').hidden=true;$('login').hidden=false});
 window.afyOpenOwnerPanel=async()=>{
  if(!shop){
   const slug=new URLSearchParams(location.search).get('barber');
