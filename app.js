@@ -204,7 +204,7 @@ function renderServiceAreaOptions(){
 function updateServiceModeUI(){
  const picker=$('service-area-picker'),select=$('customer-service-area'),contact=$('service-area-whatsapp');
  if(picker)picker.hidden=serviceMode!=='home';
- if(contact)contact.hidden=!(serviceMode==='home'&&select?.value==='other');
+ if(contact)contact.hidden=!(serviceMode==='home'&&(select?.value==='other'||!serviceAreas.length));
  if(serviceMode==='home'&&!serviceAreas.length)setMessage('service-area-message','Todavía no hay localidades configuradas. Contacta al barbero por WhatsApp para consultar disponibilidad y precio.');
  else if(serviceMode==='home')setMessage('service-area-message','El desplazamiento se suma una sola vez al total de la reserva.');
  else setMessage('service-area-message','');
