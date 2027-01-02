@@ -1,5 +1,5 @@
-const CACHE='barber-afy-v44';
-const CORE=['./','./index.html','./styles.css','./app.js','./ui.js','./push.js','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='barber-afy-v45';
+const CORE=['./','./index.html','./styles.css','./app.js','./ui.js','./i18n.js','./push.js','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const cache=await caches.open(CACHE);await Promise.all(CORE.map(url=>cache.add(url).catch(()=>null)));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))),self.clients.claim()])));
 self.addEventListener('push',event=>{let data={title:'ACA BARBER SHOP',body:'Tienes un recordatorio de tu turno.',url:'./',tag:'afy-reminder'};try{if(event.data)data={...data,...event.data.json()}}catch{}event.waitUntil(self.registration.showNotification(data.title,{body:data.body,icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',tag:data.tag,data:{url:data.url},renotify:false}))});
