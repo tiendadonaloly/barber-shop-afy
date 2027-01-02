@@ -85,9 +85,13 @@ $('confirm').addEventListener('click',async()=>{
   const response=await fetch(SUPABASE_URL+'/functions/v1/secure-booking',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify({slot_id:chosenSlot.id,customer_name:name,customer_phone:phone,service_ids:[...selectedServiceIds],service_area_id:serviceMode==='home'?selectedServiceAreaId:null,turnstile_token:turnstileToken})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||'No se pudo completar la reserva.');
   window.__afyLastBookingForPush={bookingId:result.booking_id,customerPhone:phone};
-  if(window.afyAttachPushToBooking)window.afyAttachPushToBooking(result.booking_id,phone).then(pushResult=>{if(pushResult?.ok)setMessage('booking-message','¡Turno reservado correctamente! Recordatorio activado en este dispositivo.');}).catch(()=>{});
-  setMessage('booking-message','¡Turno reservado correctamente!');$('customer-name').value='';$('customer-phone').value='';chosenSlot=null;selectedServiceIds.clear();selectedServiceAreaId='';serviceMode='salon';document.querySelectorAll('[name="service-mode"]').forEach(el=>el.checked=el.value==='salon');updateServiceModeUI();renderCustomerServices();
-  setTimeout(()=>{$('booking').hidden=true;loadSlots()},1800);
+  window.afyRememberBookingForPush?.(result.booking_id,phone);
+  setMessage('booking-message','¡Turno reservado correctamente! Preparando el recordatorio de este dispositivo…');
+  if(window.afyEnablePush){
+   try{const pushResult=await window.afyEnablePush();setMessage('booking-message','¡Turno reservado correctamente! '+(pushResult?.message||'Avisos configurados.'));}
+   catch(pushError){setMessage('booking-message','¡Turno reservado correctamente! Para recibir el recordatorio, activa las notificaciones en Configuración.');console.warn('No se pudo activar el recordatorio automáticamente.',pushError);}
+  }$('customer-name').value='';$('customer-phone').value='';chosenSlot=null;selectedServiceIds.clear();selectedServiceAreaId='';serviceMode='salon';document.querySelectorAll('[name="service-mode"]').forEach(el=>el.checked=el.value==='salon');updateServiceModeUI();renderCustomerServices();
+  setTimeout(()=>{$('booking').hidden=true;loadSlots()},3500);
  }catch(error){setMessage('booking-message',error.message);turnstileToken='';$('confirm').disabled=true;if(window.turnstile&&turnstileWidget!==null)window.turnstile.reset(turnstileWidget)}
  finally{$('confirm').textContent='Confirmar turno'}
 });
