@@ -405,3 +405,16 @@ body[data-mode="light"] #slots .slot.slot-available:hover,body[data-mode="light"
 .whatsapp-float:active{transform:scale(.96)}
 @media(max-width:380px){.whatsapp-float{right:13px;bottom:calc(82px + env(safe-area-inset-bottom,0px));min-height:48px;padding:0 14px 0 11px}}
 @media(prefers-reduced-motion:reduce){.whatsapp-float{transition:none}}
+
+
+/* Contacto del desarrollador: discreto, visible y al final del sitio */
+.afy-developer-contact{display:flex;flex-direction:column;align-items:center;gap:9px;margin:20px auto 28px;padding:18px 14px 4px;width:min(100% - 28px,520px);border-top:1px solid rgba(201,170,112,.2);text-align:center}
+.afy-contact-kicker{color:#b7a47e;font:750 9px/1.4 'DM Sans',sans-serif;letter-spacing:.17em}
+.afy-developer-contact>a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 17px;border:1px solid rgba(201,170,112,.58);border-radius:13px;background:linear-gradient(145deg,rgba(201,170,112,.13),rgba(201,170,112,.045));color:#e8cc91;text-decoration:none;font:750 12px/1.2 'Manrope',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.13);transition:background .18s,border-color .18s,transform .18s}
+.afy-developer-contact>a svg{width:20px;height:20px;flex:none}
+.afy-developer-contact>a:hover,.afy-developer-contact>a:focus-visible{border-color:#e3c27b;background:rgba(201,170,112,.17);transform:translateY(-2px);outline:none}
+.afy-developer-contact>small{color:var(--muted);font:500 10px/1.4 'DM Sans',sans-serif;letter-spacing:.04em}
+body[data-mode="light"] .afy-developer-contact{border-top-color:rgba(125,96,45,.2)}
+body[data-mode="light"] .afy-contact-kicker{color:#80632d}
+body[data-mode="light"] .afy-developer-contact>a{color:#61491e;background:linear-gradient(145deg,#fff9eb,#f5ead1);border-color:#c5a66b}
+@media(prefers-reduced-motion:reduce){.afy-developer-contact>a{transition:none}}
