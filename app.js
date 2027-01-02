@@ -5,7 +5,7 @@ const SUPABASE_KEY='sb_publishable_AQCEkdZ6lIxxWnOFRC76Og_hzoTIkF5';
 const TURNSTILE_SITE_KEY='0x4AAAAAAHMth-2tSAPvfFVP';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let shop=null,chosenDay=null,chosenSlot=null,slots=[],turnstileToken='',turnstileWidget=null,turnstileTimer=null,services=[],selectedServiceIds=new Set();
+let shop=null,chosenDay=null,chosenSlot=null,slots=[],turnstileToken='',turnstileWidget=null,turnstileTimer=null,services=[],selectedServiceIds=new Set(),serviceAreas=[],selectedServiceAreaId='',serviceMode='salon';
 
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const time=t=>{const value=String(t??'').slice(0,5);const match=value.match(/^(\d{1,2}):(\d{2})$/);if(!match)return value;const hour=Number(match[1]),minute=Number(match[2]);if(hour>23||minute>59)return value;const date=new Date(2000,0,1,hour,minute);return new Intl.DateTimeFormat('es',{hour:'numeric',minute:'2-digit',hour12:true}).format(date).replace(/\s+/g,' ').replace(/a\. ?m\./i,'a. m.').replace(/p\. ?m\./i,'p. m.');};
@@ -37,7 +37,7 @@ async function openShop(slug){
  const p=profileOf(shop);const logo=safeImageUrl(p?.business_logo_url);const cover=safeImageUrl(p?.cover_url);
  $('shop-logo').hidden=!logo;if(logo)$('shop-logo').src=logo;$('shop-cover').hidden=!cover;if(cover)$('shop-cover').src=cover;applyPalette(p?.theme_palette);
  $('shop-name').textContent=p?.display_name||shop.shop_name;$('shop-info').textContent=[p?.description,p?.address,p?.contact_phone].filter(Boolean).join(' · ')||'Elige el día y el horario que prefieras.';
- chosenSlot=null;chosenDay=localDate(new Date());selectedServiceIds.clear();$('booking').hidden=true;show('shop');renderDates();await Promise.all([loadSlots(),loadServices()]);
+ chosenSlot=null;chosenDay=localDate(new Date());selectedServiceIds.clear();selectedServiceAreaId='';serviceMode='salon';document.querySelectorAll('[name="service-mode"]').forEach(el=>el.checked=el.value==='salon');$('booking').hidden=true;show('shop');renderDates();updateServiceModeUI();await Promise.all([loadSlots(),loadServices(),loadServiceAreas()]);
  const current=new URL(location.href);current.searchParams.set('barber',shop.slug);history.replaceState({},'',current.pathname+current.search);
 }
 function renderDates(){
@@ -63,7 +63,7 @@ async function loadSlots(){
  $('slots').querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>selectSlot(b.dataset.slot)));
 }
 function selectSlot(id){
- if(!selectedServiceIds.size){setMessage('services-hint','Primero selecciona al menos un servicio para continuar.');$('customer-services').scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(!selectedServiceIds.size){setMessage('services-hint','Primero selecciona al menos un servicio para continuar.');$('customer-services').scrollIntoView({behavior:'smooth',block:'center'});return}if(serviceMode==='home'&&!selectedServiceAreaId){setMessage('services-hint','Selecciona una localidad disponible o consulta por WhatsApp.');$('service-area-picker').scrollIntoView({behavior:'smooth',block:'center'});return}
  if(turnstileTimer)clearInterval(turnstileTimer);chosenSlot=slots.find(s=>s.id===id);$('selected-time').textContent='Horario: '+time(chosenSlot.start_time);renderBookingServiceSummary();$('booking').hidden=false;$('booking-message').textContent='';$('confirm').disabled=true;turnstileToken='';$('turnstile').innerHTML='';turnstileWidget=null;renderTurnstile();
 }
 function renderTurnstile(){
@@ -74,11 +74,11 @@ $('confirm').addEventListener('click',async()=>{
  if(!chosenSlot||name.length<2||phone.length<5||!turnstileToken){setMessage('booking-message','Completa tus datos y la verificación de seguridad.');return}
  $('confirm').disabled=true;$('confirm').textContent='Enviando…';
  try{
-  const response=await fetch(SUPABASE_URL+'/functions/v1/secure-booking',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify({slot_id:chosenSlot.id,customer_name:name,customer_phone:phone,service_ids:[...selectedServiceIds],turnstile_token:turnstileToken})});
+  const response=await fetch(SUPABASE_URL+'/functions/v1/secure-booking',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify({slot_id:chosenSlot.id,customer_name:name,customer_phone:phone,service_ids:[...selectedServiceIds],service_area_id:serviceMode==='home'?selectedServiceAreaId:null,turnstile_token:turnstileToken})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||'No se pudo completar la reserva.');
   window.__afyLastBookingForPush={bookingId:result.booking_id,customerPhone:phone};
   if(window.afyAttachPushToBooking)window.afyAttachPushToBooking(result.booking_id,phone).then(pushResult=>{if(pushResult?.ok)setMessage('booking-message','¡Turno reservado correctamente! Recordatorio activado en este dispositivo.');}).catch(()=>{});
-  setMessage('booking-message','¡Turno reservado correctamente!');$('customer-name').value='';$('customer-phone').value='';chosenSlot=null;selectedServiceIds.clear();renderCustomerServices();
+  setMessage('booking-message','¡Turno reservado correctamente!');$('customer-name').value='';$('customer-phone').value='';chosenSlot=null;selectedServiceIds.clear();selectedServiceAreaId='';serviceMode='salon';document.querySelectorAll('[name="service-mode"]').forEach(el=>el.checked=el.value==='salon');updateServiceModeUI();renderCustomerServices();
   setTimeout(()=>{$('booking').hidden=true;loadSlots()},1800);
  }catch(error){setMessage('booking-message',error.message);turnstileToken='';$('confirm').disabled=true;if(window.turnstile&&turnstileWidget!==null)window.turnstile.reset(turnstileWidget)}
  finally{$('confirm').textContent='Confirmar turno'}
@@ -96,7 +96,7 @@ $('login-form').addEventListener('submit',async e=>{
   const {data:member,error:memberError}=await supabase.from('barbershop_members').select('member_role').eq('barbershop_id',shop.id).eq('user_id',data.user.id).maybeSingle();
   if(memberError)throw new Error('La cuenta inició sesión, pero no se pudo comprobar el permiso de propietario: '+memberError.message);
   if(!member||member.member_role!=='owner'){await supabase.auth.signOut();throw new Error('El correo inició sesión, pero no está registrado como propietario de esta barbería.');}
-  $('login').hidden=true;$('admin-panel').hidden=false;const {data:ownerSession}=await supabase.auth.getSession();window.__afyPushContext={barbershopId:shop.id,accessToken:ownerSession.session?.access_token||''};setMessage('login-message','');loadShopProfile();await Promise.all([loadAdminSlots(),loadAdminServices()]);
+  $('login').hidden=true;$('admin-panel').hidden=false;const {data:ownerSession}=await supabase.auth.getSession();window.__afyPushContext={barbershopId:shop.id,accessToken:ownerSession.session?.access_token||''};setMessage('login-message','');loadShopProfile();await Promise.all([loadAdminSlots(),loadAdminServices(),loadAdminServiceAreas()]);
  }catch(error){
   setMessage('login-message','No se pudo abrir el panel: '+(error?.message||'Error desconocido. Comprueba la conexión VPN e inténtalo de nuevo.'));
   $('login-message').scrollIntoView({behavior:'smooth',block:'center'});
@@ -182,16 +182,42 @@ function renderCustomerServices(){
  if(!services.length){host.innerHTML='<p class="service-empty">Esta barbería todavía no ha publicado servicios.</p>';setMessage('services-total','No hay servicios disponibles.');return}
  host.innerHTML=services.map(s=>{const selected=selectedServiceIds.has(s.id);return '<button type="button" class="service-card '+(selected?'is-selected':'')+'" data-service="'+s.id+'" aria-pressed="'+selected+'"><span class="service-check" aria-hidden="true">'+(selected?'✓':'＋')+'</span><strong>'+escapeHTML(s.name)+'</strong><span class="service-price">'+Number(s.price_cup).toLocaleString('es-CU')+' CUP</span><small>'+(selected?'Seleccionado':'Toca para seleccionar')+'</small></button>'}).join('');
  host.querySelectorAll('[data-service]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.service;if(selectedServiceIds.has(id))selectedServiceIds.delete(id);else if(selectedServiceIds.size<10)selectedServiceIds.add(id);renderCustomerServices();renderBookingServiceSummary();setMessage('services-hint',selectedServiceIds.size?'Servicios seleccionados. Ahora elige un horario.':'Selecciona al menos un servicio.');}));
- const total=services.filter(s=>selectedServiceIds.has(s.id)).reduce((sum,s)=>sum+Number(s.price_cup),0);
- setMessage('services-total',selectedServiceIds.size?'Total seleccionado: '+total.toLocaleString('es-CU')+' CUP':'Selecciona uno o varios servicios.');
+ const servicesTotal=services.filter(s=>selectedServiceIds.has(s.id)).reduce((sum,s)=>sum+Number(s.price_cup),0);const area=serviceAreas.find(a=>a.id===selectedServiceAreaId);const travel=serviceMode==='home'&&area?Number(area.travel_fee_cup):0;const total=servicesTotal+travel;
+ setMessage('services-total',selectedServiceIds.size?'Total '+(serviceMode==='home'?'a domicilio':'en barbería')+': '+total.toLocaleString('es-CU')+' CUP'+(travel?' (incluye '+travel.toLocaleString('es-CU')+' CUP de desplazamiento)':''):'Selecciona uno o varios servicios.');
 }
 function renderBookingServiceSummary(){
  const selected=services.filter(s=>selectedServiceIds.has(s.id));
  const host=$('booking-services-summary');if(!host)return;
- const total=selected.reduce((sum,s)=>sum+Number(s.price_cup),0);
- host.innerHTML='<strong>Servicios:</strong> '+(selected.length?selected.map(s=>escapeHTML(s.name)+' ('+Number(s.price_cup).toLocaleString('es-CU')+' CUP)').join(' · '):'Ninguno')+'<br><strong>Total:</strong> '+total.toLocaleString('es-CU')+' CUP';
+ const servicesTotal=selected.reduce((sum,s)=>sum+Number(s.price_cup),0);const area=serviceAreas.find(a=>a.id===selectedServiceAreaId);const travel=serviceMode==='home'&&area?Number(area.travel_fee_cup):0;const total=servicesTotal+travel;
+ host.innerHTML='<strong>Modalidad:</strong> '+(serviceMode==='home'?'A domicilio':'En la barbería')+'<br><strong>Servicios:</strong> '+(selected.length?selected.map(s=>escapeHTML(s.name)+' ('+Number(s.price_cup).toLocaleString('es-CU')+' CUP)').join(' · '):'Ninguno')+(serviceMode==='home'&&area?'<br><strong>Localidad:</strong> '+escapeHTML(area.name)+'<br><strong>Desplazamiento:</strong> '+travel.toLocaleString('es-CU')+' CUP (una sola vez)':'')+'<br><strong>Total:</strong> '+total.toLocaleString('es-CU')+' CUP';
 }
-async function loadAdminServices(){
+async function loadServiceAreas(){
+ const {data,error}=await supabase.from('barbershop_service_areas').select('id,name,travel_fee_cup,is_active,sort_order').eq('barbershop_id',shop.id).eq('is_active',true).order('sort_order').order('name');
+ if(error){serviceAreas=[];setMessage('services-hint','No se pudieron consultar los destinos a domicilio.');renderServiceAreaOptions();return}
+ serviceAreas=data||[];if(!serviceAreas.some(a=>a.id===selectedServiceAreaId))selectedServiceAreaId='';renderServiceAreaOptions();renderCustomerServices();renderBookingServiceSummary();
+}
+function renderServiceAreaOptions(){
+ const select=$('customer-service-area');if(!select)return;
+ select.innerHTML='<option value="">Selecciona tu localidad</option>'+serviceAreas.map(a=>'<option value="'+a.id+'">'+escapeHTML(a.name)+' · '+Number(a.travel_fee_cup).toLocaleString('es-CU')+' CUP</option>').join('')+'<option value="other">Mi localidad no aparece</option>';
+ select.value=selectedServiceAreaId||'';
+}
+function updateServiceModeUI(){
+ const picker=$('service-area-picker'),select=$('customer-service-area'),contact=$('service-area-whatsapp');
+ if(picker)picker.hidden=serviceMode!=='home';
+ if(contact)contact.hidden=!(serviceMode==='home'&&select?.value==='other');
+ if(serviceMode==='home'&&!serviceAreas.length)setMessage('service-area-message','Todavía no hay localidades configuradas. Contacta al barbero por WhatsApp para consultar disponibilidad y precio.');
+ else if(serviceMode==='home')setMessage('service-area-message','El desplazamiento se suma una sola vez al total de la reserva.');
+ else setMessage('service-area-message','');
+ renderCustomerServices();renderBookingServiceSummary();
+}
+document.querySelectorAll('[name="service-mode"]').forEach(el=>el.addEventListener('change',()=>{
+ if(!el.checked)return;serviceMode=el.value;chosenSlot=null;$('booking').hidden=true;updateServiceModeUI();setMessage('services-hint',serviceMode==='home'?'Selecciona una localidad para calcular el desplazamiento.':'Modalidad en barbería seleccionada.');
+}));
+$('customer-service-area')?.addEventListener('change',e=>{
+ selectedServiceAreaId=e.target.value==='other'?'':e.target.value;updateServiceModeUI();
+ if(e.target.value==='other')setMessage('service-area-message','Esa localidad debe acordarse directamente con el barbero. Escríbele por WhatsApp para consultar disponibilidad y tarifa.');
+});
+async function loadAdminServiceAreas(){
  const {data,error}=await supabase.from('barbershop_services').select('id,name,price_cup,is_active,sort_order').eq('barbershop_id',shop.id).order('sort_order').order('name');
  if(error){$('admin-services-list').textContent='No se pudieron cargar los servicios.';return}
  const rows=data||[];
@@ -201,10 +227,21 @@ async function loadAdminServices(){
 }
 $('service-create-form').addEventListener('submit',async e=>{e.preventDefault();const name=$('service-new-name').value.trim(),price=Number($('service-new-price').value);if(name.length<2||name.length>80||!Number.isSafeInteger(price)||price<0){setMessage('services-admin-message','Escribe un nombre válido y un precio entero igual o mayor que cero.');return}const button=$('service-create');button.disabled=true;const {error}=await supabase.from('barbershop_services').insert({barbershop_id:shop.id,name,price_cup:price,sort_order:services.length});button.disabled=false;if(error){setMessage('services-admin-message','No se pudo agregar. Comprueba que no exista un servicio con ese nombre.');return}$('service-new-name').value='';$('service-new-price').value='';setMessage('services-admin-message','Servicio agregado.');await Promise.all([loadAdminServices(),loadServices()]);});
 
+async function loadAdminServiceAreas(){
+ const {data,error}=await supabase.from('barbershop_service_areas').select('id,name,travel_fee_cup,is_active,sort_order').eq('barbershop_id',shop.id).order('sort_order').order('name');
+ if(error){$('admin-areas-list').textContent='No se pudieron cargar las localidades.';return}
+ const rows=data||[];
+ $('admin-areas-list').innerHTML=rows.length?rows.map(a=>'<div class="service-admin-row"><label>Localidad<input data-area-name="'+a.id+'" maxlength="100" value="'+escapeHTML(a.name)+'"></label><label>Desplazamiento (CUP)<input data-area-fee="'+a.id+'" type="number" min="0" max="100000000" step="1" value="'+a.travel_fee_cup+'"></label><span class="service-admin-state">'+(a.is_active?'Disponible al cliente':'Oculta al cliente')+'</span><div class="service-admin-actions"><button type="button" class="btn ghost" data-area-save="'+a.id+'">Guardar</button><button type="button" class="btn ghost" data-area-toggle="'+a.id+'">'+(a.is_active?'Desactivar':'Activar')+'</button><button type="button" class="btn ghost" data-area-delete="'+a.id+'">Eliminar</button></div></div>').join(''):'<p class="muted">Todavía no hay localidades configuradas.</p>';
+ $('admin-areas-list').querySelectorAll('[data-area-save]').forEach(button=>button.addEventListener('click',async()=>{const id=button.dataset.areaSave;const name=$('admin-areas-list').querySelector('[data-area-name="'+id+'"]').value.trim();const fee=Number($('admin-areas-list').querySelector('[data-area-fee="'+id+'"]').value);if(name.length<2||name.length>100||!Number.isSafeInteger(fee)||fee<0){setMessage('areas-admin-message','Revisa la localidad y el precio.');return}button.disabled=true;const {error}=await supabase.from('barbershop_service_areas').update({name,travel_fee_cup:fee,updated_at:new Date().toISOString()}).eq('id',id).eq('barbershop_id',shop.id);button.disabled=false;if(error){setMessage('areas-admin-message','No se pudo guardar. Comprueba que no exista otra localidad con ese nombre.');return}setMessage('areas-admin-message','Localidad y tarifa actualizadas.');await Promise.all([loadAdminServiceAreas(),loadServiceAreas()]);}));
+ $('admin-areas-list').querySelectorAll('[data-area-toggle]').forEach(button=>button.addEventListener('click',async()=>{const row=rows.find(a=>a.id===button.dataset.areaToggle);if(!row)return;button.disabled=true;const {error}=await supabase.from('barbershop_service_areas').update({is_active:!row.is_active,updated_at:new Date().toISOString()}).eq('id',row.id).eq('barbershop_id',shop.id);button.disabled=false;if(error){setMessage('areas-admin-message','No se pudo cambiar la disponibilidad.');return}setMessage('areas-admin-message',row.is_active?'Localidad desactivada.':'Localidad activada.');await Promise.all([loadAdminServiceAreas(),loadServiceAreas()]);}));
+ $('admin-areas-list').querySelectorAll('[data-area-delete]').forEach(button=>button.addEventListener('click',async()=>{if(!confirm('¿Eliminar esta localidad? Las reservas anteriores conservarán el nombre y el importe del desplazamiento.'))return;button.disabled=true;const {error}=await supabase.from('barbershop_service_areas').delete().eq('id',button.dataset.areaDelete).eq('barbershop_id',shop.id);if(error){button.disabled=false;setMessage('areas-admin-message','No se pudo eliminar la localidad.');return}setMessage('areas-admin-message','Localidad eliminada.');await Promise.all([loadAdminServiceAreas(),loadServiceAreas()]);}));
+}
+$('area-create-form').addEventListener('submit',async e=>{e.preventDefault();const name=$('area-new-name').value.trim(),fee=Number($('area-new-fee').value);if(name.length<2||name.length>100||!Number.isSafeInteger(fee)||fee<0){setMessage('areas-admin-message','Escribe una localidad válida y una tarifa entera igual o mayor que cero.');return}const button=$('area-create');button.disabled=true;const {error}=await supabase.from('barbershop_service_areas').insert({barbershop_id:shop.id,name,travel_fee_cup:fee,sort_order:serviceAreas.length});button.disabled=false;if(error){setMessage('areas-admin-message','No se pudo agregar. Comprueba que no exista otra localidad con ese nombre.');return}$('area-new-name').value='';$('area-new-fee').value='';setMessage('areas-admin-message','Destino agregado correctamente.');await Promise.all([loadAdminServiceAreas(),loadServiceAreas()]);});
+
 async function loadAdminSlots(){
- const {data,error}=await supabase.from('booking_slots').select('id,slot_date,start_time,status,bookings(id,customer_name,customer_phone,status,service_items,total_price_cup)').eq('barbershop_id',shop.id).gte('slot_date',localDate(new Date())).order('slot_date').order('start_time');
+ const {data,error}=await supabase.from('booking_slots').select('id,slot_date,start_time,status,bookings(id,customer_name,customer_phone,status,service_items,total_price_cup,service_mode,service_area_name,travel_fee_cup)').eq('barbershop_id',shop.id).gte('slot_date',localDate(new Date())).order('slot_date').order('start_time');
  if(error){$('admin-slots').textContent='No se pudo cargar la agenda.';return}
- $('admin-slots').innerHTML=data?.length?data.map(s=>{const booking=Array.isArray(s.bookings)?s.bookings.find(b=>b.status==='confirmed'):null;const serviceNames=Array.isArray(booking?.service_items)?booking.service_items.map(item=>item.name).filter(Boolean).join(' + '):'';const priceText=Number(booking?.total_price_cup)>0?' · '+Number(booking.total_price_cup).toLocaleString('es-CU')+' CUP':'';const detail=booking?'<small class="booking-detail">Reserva: '+escapeHTML(booking.customer_name)+' · '+escapeHTML(booking.customer_phone)+(serviceNames?' · Servicios: '+escapeHTML(serviceNames):'')+escapeHTML(priceText)+'</small>':'';return '<div class="admin-row"><span>'+dateLabel(s.slot_date)+' · '+time(s.start_time)+' · '+escapeHTML(s.status)+detail+'</span><span>'+(booking?'<button class="btn ghost" data-cancel="'+booking.id+'">Cancelar reserva</button>':'')+(s.status==='available'?'<button class="btn ghost" data-status="blocked" data-id="'+s.id+'">Bloquear</button><button class="btn ghost" data-delete="'+s.id+'">Eliminar</button>':'')+(s.status==='blocked'?'<button class="btn ghost" data-status="available" data-id="'+s.id+'">Habilitar</button><button class="btn ghost" data-delete="'+s.id+'">Eliminar</button>':'')+'</span></div>'}).join(''):'<p class="muted">No hay horarios futuros.</p>';
+ $('admin-slots').innerHTML=data?.length?data.map(s=>{const booking=Array.isArray(s.bookings)?s.bookings.find(b=>b.status==='confirmed'):null;const serviceNames=Array.isArray(booking?.service_items)?booking.service_items.map(item=>item.name).filter(Boolean).join(' + '):'';const priceText=Number(booking?.total_price_cup)>0?' · Total: '+Number(booking.total_price_cup).toLocaleString('es-CU')+' CUP':'';const homeText=booking?.service_mode==='home'?' · A domicilio: '+escapeHTML(booking.service_area_name||'Localidad')+' · Desplazamiento '+Number(booking.travel_fee_cup||0).toLocaleString('es-CU')+' CUP':'';const detail=booking?'<small class="booking-detail">Reserva: '+escapeHTML(booking.customer_name)+' · '+escapeHTML(booking.customer_phone)+(serviceNames?' · Servicios: '+escapeHTML(serviceNames):'')+homeText+escapeHTML(priceText)+'</small>':'';return '<div class="admin-row"><span>'+dateLabel(s.slot_date)+' · '+time(s.start_time)+' · '+escapeHTML(s.status)+detail+'</span><span>'+(booking?'<button class="btn ghost" data-cancel="'+booking.id+'">Cancelar reserva</button>':'')+(s.status==='available'?'<button class="btn ghost" data-status="blocked" data-id="'+s.id+'">Bloquear</button><button class="btn ghost" data-delete="'+s.id+'">Eliminar</button>':'')+(s.status==='blocked'?'<button class="btn ghost" data-status="available" data-id="'+s.id+'">Habilitar</button><button class="btn ghost" data-delete="'+s.id+'">Eliminar</button>':'')+'</span></div>'}).join(''):'<p class="muted">No hay horarios futuros.</p>';
  $('admin-slots').querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await supabase.from('booking_slots').update({status:b.dataset.status}).eq('id',b.dataset.id);if(error)alert('No se pudo actualizar el horario.');await loadAdminSlots()}));
  $('admin-slots').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('¿Eliminar este horario?'))return;const {error}=await supabase.from('booking_slots').delete().eq('id',b.dataset.delete);if(error)alert('No se pudo eliminar el horario.');await loadAdminSlots()}));
  $('admin-slots').querySelectorAll('[data-cancel]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('¿Cancelar esta reserva y liberar el horario?'))return;b.disabled=true;const {error}=await supabase.rpc('cancel_booking',{p_booking_id:b.dataset.cancel});if(error){alert('No se pudo cancelar la reserva. Comprueba que tu cuenta tenga permisos de propietaria.');b.disabled=false;return}await loadAdminSlots();await loadSlots()}));
