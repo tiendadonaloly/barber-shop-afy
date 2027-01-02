@@ -28,6 +28,7 @@ async function loadShopBySlug(slug){
  if(error){setMessage('directory-message','No se pudo cargar esta barbería. Comprueba la conexión e inténtalo de nuevo.');return null}
  if(!data){setMessage('directory-message','Este enlace de barbería no existe o ya no está disponible.');return null}
  shop=data;
+ try{localStorage.setItem('afy-last-barber-slug',cleanSlug)}catch{}
  return shop;
 }
 async function openShop(slug){
@@ -219,6 +220,6 @@ window.afyOpenOwnerPanel=async()=>{
  $('admin-open').click();
  return true;
 };
-const initialSlug=new URLSearchParams(location.search).get('barber');
+const initialSlug=new URLSearchParams(location.search).get('barber')||(()=>{try{return localStorage.getItem('afy-last-barber-slug')||''}catch{return ''}})();
 if(initialSlug)await openShop(initialSlug);else{setMessage('directory-message','Abre el enlace directo de tu barbería para consultar sus horarios y reservar.');show('directory');}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{}));
