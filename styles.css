@@ -1,7 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :root{
  color-scheme:dark;
+ --afy-font-scale:1;
  --bg:#0b0c0e;--surface:#131519;--surface-2:#191c21;--surface-3:#20242a;
  --line:#2b3037;--line-soft:rgba(255,255,255,.075);
  --gold:#c9aa70;--gold2:#f0d7a5;--text:#f7f7f4;--muted:#9da3aa;
@@ -15,6 +14,7 @@ body{
  background:radial-gradient(ellipse at 50% -24%,rgba(201,170,112,.15),transparent 48%),linear-gradient(180deg,#101216 0%,var(--bg) 42%,#090a0b 100%);
  color:var(--text);font:15px 'DM Sans','Manrope',system-ui,sans-serif;
  -webkit-font-smoothing:antialiased;
+ zoom:var(--afy-font-scale,1);
 }
 button,input,select{font:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -517,3 +517,13 @@ body[data-mode="light"] .home-address-fields input,body[data-mode="light"] .home
 .barber-pole:before,.barber-pole:after{content:"";position:absolute;left:-3px;width:19px;height:6px;border:1px solid #d7c7a3;border-radius:5px;background:linear-gradient(180deg,#f4e5c2,#9d7940);box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .barber-pole:before{top:-5px}.barber-pole:after{bottom:-5px}
 @media(max-width:420px){.barber-pole{flex-basis:14px;width:14px;height:58px}.barber-pole:before,.barber-pole:after{width:16px;left:-3px}.shop-logo-frame{gap:12px}}
+
+/* Ajustes funcionales de accesibilidad y presentación */
+body[data-text="small"]{--afy-font-scale:.92}
+body[data-text="medium"]{--afy-font-scale:1}
+body[data-text="large"]{--afy-font-scale:1.16}
+body[data-contrast="high"]{--muted:#f0f2f4;--line:#929ba5;--line-soft:rgba(255,255,255,.24)}
+body[data-contrast="high"] .muted,body[data-contrast="high"] .message,body[data-contrast="high"] .settings-group-title p,body[data-contrast="high"] .settings-version,body[data-contrast="high"] footer,body[data-contrast="high"] .panel label{color:#f5f6f7!important}
+body[data-contrast="high"] .panel,body[data-contrast="high"] .shop-card,body[data-contrast="high"] .settings-group,body[data-contrast="high"] .slot,body[data-contrast="high"] .date-btn{border-color:#aab2bb!important}
+body[data-contrast="high"] button:focus-visible,body[data-contrast="high"] input:focus-visible,body[data-contrast="high"] select:focus-visible{outline:3px solid #fff!important;outline-offset:3px}
+@media(prefers-color-scheme:light){body[data-mode="auto"]{color-scheme:light;--bg:#f1f0ed;--surface:#fff;--surface-2:#fff;--surface-3:#eeeae2;--line:#d5d0c6;--text:#202124;--muted:#555d66;background:linear-gradient(180deg,#f8f7f4,#eceae5)}body[data-mode="auto"] .panel,body[data-mode="auto"] .shop-card,body[data-mode="auto"] .settings-group{background:linear-gradient(145deg,#fff,#f4f1eb);color:#202124}body[data-mode="auto"] .settings-group select,body[data-mode="auto"] .panel input,body[data-mode="auto"] .panel select{background:#fff;color:#202124;border-color:#d5cbbb}}
