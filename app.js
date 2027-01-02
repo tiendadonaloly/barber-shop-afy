@@ -74,8 +74,19 @@ function selectSlot(id){
  if(!selectedServiceIds.size){setMessage('services-hint','Primero selecciona al menos un servicio para continuar.');$('customer-services').scrollIntoView({behavior:'smooth',block:'center'});return}if(serviceMode==='home'&&!selectedServiceAreaId){setMessage('services-hint','Selecciona una localidad disponible o consulta por WhatsApp.');$('service-area-picker').scrollIntoView({behavior:'smooth',block:'center'});return}
  if(turnstileTimer)clearInterval(turnstileTimer);chosenSlot=slots.find(s=>s.id===id);$('selected-time').textContent='Horario: '+time(chosenSlot.start_time);renderBookingServiceSummary();$('booking').hidden=false;$('booking-message').textContent='';$('confirm').disabled=true;turnstileToken='';$('turnstile').innerHTML='';turnstileWidget=null;renderTurnstile();
 }
+function loadTurnstileScript(){
+ if(window.turnstile||window.__afyTurnstileScriptLoading)return;
+ window.__afyTurnstileScriptLoading=true;
+ const script=document.createElement('script');
+ script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+ script.async=true;script.defer=true;
+ script.onload=()=>{window.__afyTurnstileScriptLoading=false};
+ script.onerror=()=>{window.__afyTurnstileScriptLoading=false;setMessage('booking-message','No se pudo conectar con la verificación de seguridad. Comprueba la conexión e inténtalo de nuevo.')};
+ document.head.appendChild(script);
+}
 function renderTurnstile(){
- if(turnstileTimer)clearInterval(turnstileTimer);let count=0;turnstileTimer=setInterval(()=>{if(window.turnstile&&chosenSlot){clearInterval(turnstileTimer);turnstileTimer=null;turnstileWidget=window.turnstile.render($('turnstile'),{sitekey:TURNSTILE_SITE_KEY,action:'booking',callback:token=>{turnstileToken=token;$('confirm').disabled=false},'expired-callback':()=>{turnstileToken='';$('confirm').disabled=true},'error-callback':()=>{turnstileToken='';$('confirm').disabled=true;setMessage('booking-message','No se pudo cargar la verificación de seguridad.')}})}else if(++count>40){clearInterval(turnstileTimer);turnstileTimer=null;setMessage('booking-message','No se pudo cargar la verificación. Comprueba la conexión VPN y vuelve a seleccionar el horario.')}},250);
+ loadTurnstileScript();
+ if(turnstileTimer)clearInterval(turnstileTimer);let count=0;turnstileTimer=setInterval(()=>{if(window.turnstile&&chosenSlot){clearInterval(turnstileTimer);turnstileTimer=null;turnstileWidget=window.turnstile.render($('turnstile'),{sitekey:TURNSTILE_SITE_KEY,action:'booking',callback:token=>{turnstileToken=token;$('confirm').disabled=false},'expired-callback':()=>{turnstileToken='';$('confirm').disabled=true},'error-callback':()=>{turnstileToken='';$('confirm').disabled=true;setMessage('booking-message','No se pudo cargar la verificación de seguridad.')}})}else if(++count>60){clearInterval(turnstileTimer);turnstileTimer=null;setMessage('booking-message','No se pudo cargar la verificación. Comprueba la conexión y vuelve a seleccionar el horario.')}},250);
 }
 $('confirm').addEventListener('click',async()=>{
  const name=$('customer-name').value.trim(),phone=$('customer-phone').value.trim();
@@ -150,7 +161,26 @@ function loadShopProfile(){
  showProfileImage('logo',p.business_logo_url);showProfileImage('cover',p.cover_url);
  $('profile-palette').value=paletteValues.includes(p.theme_palette)?p.theme_palette:'clasica';
 }
+async function optimizeShopImage(file,kind){
+ if(!file||file.type==='image/gif'||!['image/jpeg','image/png','image/webp'].includes(file.type)||typeof createImageBitmap!=='function')return file;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const max=kind==='portada'?1600:900;
+  const ratio=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*ratio));
+  canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
+  const context=canvas.getContext('2d');
+  if(!context){bitmap.close?.();return file}
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.78));
+  if(!blob||blob.size>=file.size)return file;
+  return new File([blob],kind+'-'+Date.now()+'.webp',{type:'image/webp',lastModified:Date.now()});
+ }catch{return file}
+}
 async function uploadShopImage(file,kind){
+ file=await optimizeShopImage(file,kind);
  const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
  const filename=kind+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+extensions[file.type];
  const path=shop.id+'/'+filename;
