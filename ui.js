@@ -111,9 +111,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('settings-reset')?.addEventListener('click',()=>{prefs={...defaults};savePrefs();fillControls();$('settings-message').textContent='Se restauraron los ajustes originales.'});
  $('pref-notifications')?.addEventListener('change',async e=>{
   const status=$('notification-status');
-  if(!e.target.checked){status.textContent='Las notificaciones no están activadas en este dispositivo.';return}
-  if(!('Notification'in window)){e.target.checked=false;status.textContent='Este navegador no admite notificaciones web.';return}
-  try{const result=await Notification.requestPermission();status.textContent=result==='granted'?'Permiso concedido. El envío automático de recordatorios se conectará en la fase funcional.': 'No se concedió el permiso. Puedes activarlo desde los ajustes del navegador.';if(result!=='granted')e.target.checked=false}catch{e.target.checked=false;status.textContent='No se pudo solicitar el permiso.'}
+  if(!e.target.checked){try{await window.afyDisablePush?.()}catch{}status.textContent='Avisos desactivados en este dispositivo.';return}
+  try{const result=await window.afyEnablePush();status.textContent=result?.message||'Avisos activados en este dispositivo.'}
+  catch(error){e.target.checked=false;status.textContent=error?.message||'No se pudo activar el servicio de notificaciones.'}
  });
  document.addEventListener('click',e=>{if(e.target.closest('button')){playTap();if(prefs.vibration&&navigator.vibrate)navigator.vibrate(12)}});
 });
