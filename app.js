@@ -14,7 +14,7 @@ const dateLabel=d=>new Intl.DateTimeFormat('es',{weekday:'short',day:'numeric',m
 const profileOf=s=>Array.isArray(s?.barbershop_profiles)?s.barbershop_profiles[0]:s?.barbershop_profiles;
 function updateShopWhatsApp(){
  const profile=profileOf(shop)||{};
- const phone=String(profile.contact_phone||'').replace(/\\D/g,'')||(shop?.slug==='barberia-principal'?'5355977605':'');
+ const phone=String(profile.contact_phone||'').replace(/\D/g,'')||(shop?.slug==='barberia-principal'?'5355977605':'');
  const link=$('service-area-whatsapp');
  if(!link)return;
  if(phone){link.href='https://wa.me/'+phone+'?text='+encodeURIComponent('Hola, quisiera consultar disponibilidad y tarifa para un pelado a domicilio en una localidad que no aparece en la lista.');}
