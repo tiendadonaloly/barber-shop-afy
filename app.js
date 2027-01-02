@@ -88,28 +88,71 @@ $('login-form').addEventListener('submit',async e=>{
  if(memberError||!member||member.member_role!=='owner'){await supabase.auth.signOut();setMessage('login-message','Esta cuenta no es propietaria de esta barbería.');return}
  $('login').hidden=true;$('admin-panel').hidden=false;loadShopProfile();await loadAdminSlots();
 });
+let pendingLogoFile=null,pendingCoverFile=null;
+function showProfileImage(kind,url,file=null){
+ const image=$('profile-'+kind+'-preview'),trigger=$('profile-'+kind+'-trigger'),note=$('profile-'+kind+'-note');
+ if(file){image.src=URL.createObjectURL(file);image.hidden=false;trigger.textContent='Cambiar imagen';note.textContent=file.name;return}
+ const safe=safeImageUrl(url);
+ image.hidden=!safe;
+ if(safe)image.src=safe;else image.removeAttribute('src');
+ trigger.textContent=safe?'Cambiar imagen':'Agregar imagen';
+ note.textContent=safe?'Imagen guardada':'Ninguna imagen seleccionada';
+}
+function bindProfileImagePicker(kind){
+ const input=$('profile-'+kind+'-file');
+ input.addEventListener('change',()=>{
+  const file=input.files?.[0];if(!file)return;
+  const allowed=['image/jpeg','image/png','image/webp','image/gif'];
+  if(!allowed.includes(file.type)){setMessage('profile-message','Selecciona una imagen JPG, PNG, WEBP o GIF.');input.value='';return}
+  if(file.size>5*1024*1024){setMessage('profile-message','La imagen no puede superar los 5 MB.');input.value='';return}
+  if(kind==='logo')pendingLogoFile=file;else pendingCoverFile=file;
+  showProfileImage(kind,null,file);
+  setMessage('profile-message','Imagen seleccionada. Pulsa «Guardar datos» para subirla.');
+ });
+}
+bindProfileImagePicker('logo');bindProfileImagePicker('cover');
 function loadShopProfile(){
  const p=profileOf(shop)||{};
  $('profile-name').value=p.display_name||shop.shop_name||'';
  $('profile-description').value=p.description||'';
  $('profile-address').value=p.address||'';
  $('profile-phone').value=p.contact_phone||'';
- $('profile-logo').value=p.business_logo_url||'';
- $('profile-cover').value=p.cover_url||'';
+ pendingLogoFile=null;pendingCoverFile=null;
+ $('profile-logo-file').value='';$('profile-cover-file').value='';
+ showProfileImage('logo',p.business_logo_url);showProfileImage('cover',p.cover_url);
  $('profile-palette').value=paletteValues.includes(p.theme_palette)?p.theme_palette:'clasica';
+}
+async function uploadShopImage(file,kind){
+ const extensions={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
+ const filename=kind+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+extensions[file.type];
+ const path=shop.id+'/'+filename;
+ const {error}=await supabase.storage.from('barbershop-media').upload(path,file,{cacheControl:'31536000',contentType:file.type,upsert:false});
+ if(error)throw error;
+ return supabase.storage.from('barbershop-media').getPublicUrl(path).data.publicUrl;
 }
 $('profile-form').addEventListener('submit',async e=>{
  e.preventDefault();
- const display_name=$('profile-name').value.trim(),description=$('profile-description').value.trim(),address=$('profile-address').value.trim(),contact_phone=$('profile-phone').value.trim(),business_logo_url=$('profile-logo').value.trim()||null,cover_url=$('profile-cover').value.trim()||null,theme_palette=$('profile-palette').value;
+ const display_name=$('profile-name').value.trim(),description=$('profile-description').value.trim(),address=$('profile-address').value.trim(),contact_phone=$('profile-phone').value.trim(),theme_palette=$('profile-palette').value;
  if(display_name.length<2||display_name.length>100){setMessage('profile-message','El nombre debe tener entre 2 y 100 caracteres.');return}
- if((business_logo_url&&!safeImageUrl(business_logo_url))||(cover_url&&!safeImageUrl(cover_url))){setMessage('profile-message','Los enlaces de imágenes deben comenzar con https://');return}
- const {error}=await supabase.from('barbershop_profiles').update({display_name,description,address,contact_phone,business_logo_url,cover_url,theme_palette,updated_at:new Date().toISOString()}).eq('barbershop_id',shop.id);
- if(error){setMessage('profile-message','No se pudieron guardar los datos. Comprueba los permisos.');return}
- const shopSlug=shop.slug;await loadShopBySlug(shopSlug);
- const p=profileOf(shop)||{};const logo=safeImageUrl(p.business_logo_url),cover=safeImageUrl(p.cover_url);
- $('shop-logo').hidden=!logo;if(logo)$('shop-logo').src=logo;$('shop-cover').hidden=!cover;if(cover)$('shop-cover').src=cover;
- $('shop-name').textContent=p.display_name||shop.shop_name;$('shop-info').textContent=[p.description,p.address,p.contact_phone].filter(Boolean).join(' · ')||'Elige el día y el horario que prefieras.';
- applyPalette(theme_palette);setMessage('profile-message','Datos de la barbería guardados correctamente.');
+ const saveButton=$('profile-save');saveButton.disabled=true;
+ try{
+  let business_logo_url=profileOf(shop)?.business_logo_url||null;
+  let cover_url=profileOf(shop)?.cover_url||null;
+  setMessage('profile-message','Guardando datos e imágenes…');
+  if(pendingLogoFile)business_logo_url=await uploadShopImage(pendingLogoFile,'logo');
+  if(pendingCoverFile)cover_url=await uploadShopImage(pendingCoverFile,'portada');
+  const {error}=await supabase.from('barbershop_profiles').update({display_name,description,address,contact_phone,business_logo_url,cover_url,theme_palette,updated_at:new Date().toISOString()}).eq('barbershop_id',shop.id);
+  if(error)throw error;
+  const shopSlug=shop.slug;pendingLogoFile=null;pendingCoverFile=null;
+  $('profile-logo-file').value='';$('profile-cover-file').value='';
+  await loadShopBySlug(shopSlug);
+  const p=profileOf(shop)||{};const logo=safeImageUrl(p.business_logo_url),cover=safeImageUrl(p.cover_url);
+  $('shop-logo').hidden=!logo;if(logo)$('shop-logo').src=logo;$('shop-cover').hidden=!cover;if(cover)$('shop-cover').src=cover;
+  showProfileImage('logo',p.business_logo_url);showProfileImage('cover',p.cover_url);
+  $('shop-name').textContent=p.display_name||shop.shop_name;$('shop-info').textContent=[p.description,p.address,p.contact_phone].filter(Boolean).join(' · ')||'Elige el día y el horario que prefieras.';
+  applyPalette(theme_palette);setMessage('profile-message','Datos e imágenes guardados correctamente.');
+ }catch(error){setMessage('profile-message','No se pudo guardar. '+(error.message||'Comprueba la conexión y los permisos.'))}
+ finally{saveButton.disabled=false}
 });
 async function loadAdminSlots(){
  const {data,error}=await supabase.from('booking_slots').select('id,slot_date,start_time,status,bookings(id,customer_name,customer_phone,status)').eq('barbershop_id',shop.id).gte('slot_date',localDate(new Date())).order('slot_date').order('start_time');
