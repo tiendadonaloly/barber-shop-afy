@@ -496,3 +496,14 @@ body[data-mode="light"] .install-app-help{background:#fbf3e2;color:#60491f;borde
 body[data-mode="light"] .service-mode-panel{background:#faf6ed;border-color:#d8c7a8}
 body[data-mode="light"] .service-mode-option{background:#fff;border-color:#ddcfb5}
 body[data-mode="light"] .service-area-picker select{background:#fff;color:#292216;border-color:#cbb483}
+
+/* Dirección exacta obligatoria para servicios a domicilio */
+.home-address-fields{display:grid;gap:11px;margin:14px 0;padding:15px;border:1px solid rgba(201,170,112,.42);border-radius:15px;background:linear-gradient(145deg,rgba(201,170,112,.09),rgba(0,0,0,.12))}
+.home-address-fields[hidden]{display:none!important}
+.home-address-fields>strong{color:var(--gold2);font:850 13px/1.35 'Manrope',sans-serif}
+.home-address-fields label{display:grid;gap:6px;margin:0!important}
+.home-address-fields input,.home-address-fields textarea{width:100%;min-height:44px;padding:11px 12px;border:1px solid rgba(201,170,112,.36);border-radius:11px;background:#111;color:var(--text);font:500 13px/1.4 'DM Sans',sans-serif}
+.home-address-fields textarea{min-height:68px;resize:vertical}
+.home-address-fields input:focus,.home-address-fields textarea:focus{outline:2px solid rgba(219,187,116,.45);outline-offset:2px}
+body[data-mode="light"] .home-address-fields{background:#faf6ed;border-color:#d8c7a8}
+body[data-mode="light"] .home-address-fields input,body[data-mode="light"] .home-address-fields textarea{background:#fff;color:#292216;border-color:#cbb483}
