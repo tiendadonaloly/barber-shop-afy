@@ -418,3 +418,17 @@ body[data-mode="light"] .afy-developer-contact{border-top-color:rgba(125,96,45,.
 body[data-mode="light"] .afy-contact-kicker{color:#80632d}
 body[data-mode="light"] .afy-developer-contact>a{color:#61491e;background:linear-gradient(145deg,#fff9eb,#f5ead1);border-color:#c5a66b}
 @media(prefers-reduced-motion:reduce){.afy-developer-contact>a{transition:none}}
+
+
+/* Reloj local en vivo, compacto y elegante en la esquina superior derecha */
+.top{justify-content:space-between!important;gap:10px!important}
+.afy-live-clock{flex:none;display:flex;align-items:center;gap:8px;min-width:108px;padding:8px 10px;border:1px solid rgba(201,170,112,.42);border-radius:14px;background:linear-gradient(145deg,rgba(201,170,112,.13),rgba(16,16,15,.82));box-shadow:inset 0 1px 0 rgba(255,230,177,.1),0 5px 16px rgba(0,0,0,.2)}
+.afy-clock-face{display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(230,199,133,.35);border-radius:50%;background:rgba(201,170,112,.1);color:#e6c783}
+.afy-clock-face svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.afy-clock-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.afy-clock-copy strong{color:#f0d7a5;font:800 12px/1.15 'Manrope',sans-serif;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.afy-clock-copy small{color:#a99b7d;font:800 7px/1.2 'DM Sans',sans-serif;letter-spacing:.15em;white-space:nowrap}
+body[data-mode="light"] .afy-live-clock{background:linear-gradient(145deg,#fff9ec,#f0e5ce);border-color:#c8a96a;box-shadow:0 4px 12px rgba(85,63,24,.1)}
+body[data-mode="light"] .afy-clock-copy strong{color:#5a421a}
+body[data-mode="light"] .afy-clock-copy small{color:#806b43}
+@media(max-width:370px){.top{gap:6px!important}.afy-mark{width:48px;height:48px}.afy-live-clock{min-width:99px;padding:7px 8px;gap:6px}.afy-clock-copy strong{font-size:11px}.brand-credit .afy{font-size:23px}}
